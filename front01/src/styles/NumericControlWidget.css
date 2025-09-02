@@ -1,19 +1,17 @@
-.NumericStepControlWidjet{
- display: flex;
- flex-direction: row;
- align-items: center;
+.NumericControlWidjet {
+	padding: 0 5px;
+	margin-bottom: 10px;
 }
 
-.NumericStepControlWidjet>button{
- width: 35px;
- height: 35px;
+.NumericControlWidjet .flex {
+	margin-bottom: 5px;
 }
 
-.NumericStepControlWidjet>input{
- width: 80px;
-
+.NumericControlWidjet button {
+	width: auto;
 }
 
-.NumericStepControlWidjet>.value_label{
- width: 60px;
+.NumericControlWidjet input {
+	width: 100%;
+	margin: 0;
 }

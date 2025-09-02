@@ -1,96 +1,58 @@
+import React from 'react';
 
-import React from 'react'
-import '../../styles/NumericControlWidget.css'
-import { timerscounter } from '../utils/updatetimers';
 import { get_locales } from '../locales/locales';
+
+import '../../styles/NumericControlWidget.css';
+
 export class NumericControlWidjet extends React.Component {
- constructor(props) {
-  super(props);
-  this.state = {
-   "value": this.props.init_value
-  }
- }
- onChange = (e) => {
-  this.setState({ "value": e.target.value }, this.props.onChange(parseFloat(this.state.value)))
- }
- render() {
-  return (<label>{get_locales(this.props.label)}:<input
-   disabled={this.props.disabled}
-   type="range"
-   min={this.props.min}
-   max={this.props.max}
-   step={this.props.step}
-   class="slider"
-   value={this.state.value}
-   onChange={this.onChange}
-  //value={this.state.progradeAcc}
-  />
-   {parseFloat(this.state.value).toFixed(2)}
-  </label>
-  )
- }
-}
+	constructor(props) {
+		super(props);
+		this.state = {
+			init_value: this.props.init_value,
+			value: this.props.value ? this.props.value : this.props.init_value
+		};
+	}
 
+	_getValue = () => {
+		return this.props.value ? this.props.value : this.state.value;
+	};
 
-export class NumericStepControlWidjet extends React.Component {
- constructor(props) {
-  super(props);
-  this.state = {
-   "value": this.props.init_value,
-   "step": 0,
-  }
- }
+	_onChange = (value) => {
+		if (value > this.props.max) value = this.props.min;
+		if (value < this.props.min) value = this.props.max;
+		if (value !== this._getValue()) {
+			this.setState({ value: value });
+			this.props.onChange(value);
+		}
+	};
 
- componentDidMount() {
-  let timer_id = timerscounter.get(this.constructor.name)
-  if (!timer_id) {
-   clearInterval(timer_id)
-  }
-  timer_id = setInterval(this.step, 30)
-  timerscounter.add(this.constructor.name, timer_id)
- }
+	onChange = (e) => {
+		this._onChange(+e.target.value);
+	};
 
- componentWillUnmount() {
-  let timer_id = timerscounter.get(this.constructor.name)
-  clearInterval(timer_id)
- }
+	reset = () => {
+		this._onChange(+this.state.init_value);
+	};
 
- step = () => {
-  let value = this.state.value + this.state.step
-  if (value< this.props.min) value = value%this.props.max
-  if (value > this.props.max) value = value%this.props.max
-  if (value !== this.state.value) {
-   this.setState({ "value": value }, this.props.onChange(value))
-  }
- }
-
- onChange = (e) => {
-  this.setState({ "value": e.target.value })
- }
-
- onChangeStep = (value) => {
-  this.setState({ "step": value })
- }
-
- render() {
-  //console.log("NumericStepControlWidjet")
-  return (
-   <div className='NumericStepControlWidjet'>
-    <label>{get_locales(this.props.label)}</label>
-    <button
-     onMouseDown={(e) => { this.onChangeStep(-this.props.step) }}
-     onMouseUp={(e) => { this.onChangeStep(0) }}
-     onMouseLeave={(e) => { this.onChangeStep(0) }}
-    >{"<<"}</button>
-
-    <button
-     onMouseDown={(e) => { this.onChangeStep(this.props.step) }}
-     onMouseUp={(e) => { this.onChangeStep(0) }}
-     onMouseLeave={(e) => { this.onChangeStep(0) }}
-    >{">>"}</button>
-    <label className='value_label'>{parseFloat(this.state.value).toFixed(2)}</label>
-
-   </div>
-  )
- }
+	render() {
+		return (
+			<label className={"NumericControlWidjet" + (this.props.inline ? ' flex flex-gap nowrap' : '')}>
+				<div className={(this.props.inline ? 'inline-' : '') + "flex flex-gap"}>
+					{get_locales(this.props.label)}:
+					<input type="number" step={this.props.step} value={this._getValue()} onChange={this.onChange} />
+					<button onClick={this.reset}>{get_locales('reset')}</button>
+				</div>
+				<input
+					disabled={this.props.disabled}
+					type="range"
+					min={this.props.min}
+					max={this.props.max}
+					step={this.props.step}
+					className="slider"
+					value={this._getValue()}
+					onChange={this.onChange}
+				/>
+			</label>
+		);
+	}
 }

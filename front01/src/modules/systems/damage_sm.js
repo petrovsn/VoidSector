@@ -1,85 +1,47 @@
-import React from 'react'
-import { send_command, get_system_state } from '../network/connections';
+import React from 'react';
+
+import { get_locales } from '../locales/locales';
+
 import { timerscounter } from '../utils/updatetimers';
 
+import { get_system_state } from '../network/connections';
+
 export class DamageControlWidget extends React.Component {
- constructor(props) {
-  super(props);
+	componentDidMount() {
+		clearInterval(timerscounter.get(this.constructor.name));
+		timerscounter.add(this.constructor.name, setInterval(this.proceed_data_message, 30));
+	}
 
+	componentWillUnmount() {
+		clearInterval(timerscounter.get(this.constructor.name));
+	}
 
+	proceed_data_message = () => {
+		this.setState(get_system_state('damage_sm'));
+	};
 
-   
+	get_systems_hp = () => {
+		let result = [];
+		if (this.state?.systems_hp) {
+			for (let system_name in this.state.systems_hp) {
+				let current_hp = this.state.systems_hp[system_name].current_hp.toFixed(2);
+				result.push(
+					<label key={system_name}>
+						{get_locales(system_name)}: {current_hp}/{this.state.systems_hp[system_name].max_hp}
+					</label>
+				);
+			}
+		}
 
+		return result;
+	};
 
-
-  
-  this.state = {
-  data: {},
-  hided: true,
-  }
- }
-
- componentDidMount() {
-  let timer_id = timerscounter.get(this.constructor.name)
-  if (!timer_id) {
-  clearInterval(timer_id)
-  }
-  timer_id = setInterval(this.proceed_data_message, 30)
-  timerscounter.add(this.constructor.name, timer_id)
- }
-
-
-
-  
- componentWillUnmount() {
-  let timer_id = timerscounter.get(this.constructor.name)
-  clearInterval(timer_id)
- }
-
-
-
-  
- proceed_data_message = () => {
-  let perf_data = get_system_state( "damage_sm")
-  this.setState({ "data": perf_data })
- }
-
- onRepair = (system_name) =>{
-  send_command("ship.damage_sm", this.state.data.mark_id, "repair_system", { "system_name": system_name })
- }
-
-
-
-  
- get_systems_hp = () => {
-  let result = []
-  if (this.state.data) {
-  if ("systems_hp" in this.state.data) {
-   for (let system_name in this.state.data.systems_hp) {
-   let current_hp = this.state.data["systems_hp"][system_name]["current_hp"].toFixed(2)
-   result.push(
-    <label>{system_name}:{current_hp}/{this.state.data["systems_hp"][system_name]["max_hp"]}</label>
-   )
-   }
-  }
-  }
-  return result
- }
-
-
-
-  
-
- render() {
-  return (
-  <div className='SystemControlWidget'>
-   <b>DamageControl</b>
-   {this.get_systems_hp()}
-  </div>
-  )
- }
-
-
-
-  
- }
+	render() {
+		return (
+			<div className="SystemControlWidget">
+				<b>DamageControl</b>
+				{this.get_systems_hp()}
+			</div>
+		);
+	}
+}

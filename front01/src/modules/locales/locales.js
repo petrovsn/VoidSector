@@ -1,6 +1,50 @@
-
-
+// prettier-ignore
 const locales = {
+    //global
+    "LOGOUT": "ВЫЙТИ",
+    "Navigation": "Меню",
+    "Module not available": "Модуль недоступен",
+    "username": "имя пользователя",
+    "password": "пароль",
+
+    //map editor
+    "CLEAR_OFFSET": "СБРОС ВИДА",
+    "move_view": "показать",
+    "select": "взять",
+    "release": "отпустить",
+    "copy": "скопировать",
+    "delete": "удалить",
+    "type": "тип",
+    "pos": "координаты",
+    "mass": "масса",
+    "gr": "грав. колодец",
+    "critical_r": "радиус тела",
+    "marker_type": "тип маркера",
+    "forced": "принудительно",
+    "Commit": "Применить",
+    "SPAWN": "СОЗДАТЬ",
+    "deleter": "удаление",
+    "creator": "создание",
+    "brush_weight_editor": "изм. веса",
+    "obstacles_creator": "созд. преп-ий",
+    "obstacles_deleter": "уд. преп-ий",
+    "selector": "выделение",
+    "cacher": "кэширование",
+    "uncacher": "декэширование",
+    "radius": "радиус",
+    "min_size": "мин. размер",
+    "max_size": "макс. размер",
+    "min_weight": "мин. вес",
+    "max_weight": "макс. вес",
+    "closer": "примерно близкие параметры",
+    "obstacles_min_count": "мин. кол-во",
+    "obstacles_max_count": "макс. кол-во",
+    "obstacles_probability": "вероятность",
+    "obstacles_type": "тип препятствий",
+    "State": "Состояние",
+    "on": "вкл.",
+    "off": "выкл.",
+
     //shafts
     "ProjectileLauncher Control": "Торпедный аппарат",
     "load": "Загрузить",
@@ -32,13 +76,14 @@ const locales = {
     "activation_time": "Макс.время до активации",
     "cost": "Стоимость",
     "emp_radius": "Радиус ЭМП-поражения",
-    "explosion_radius/damage": "Радиус/Макс.урон взрыва",
+    "explosion_radius_or_damage": "Радиус/Макс.урон взрыва",
     "projectiles_detection_radius": "Радиус обнаружения снарядов",
     "ship_detection_radius": "Радиус обнаружения кораблей",
     "speed_up": "Скорость",
     "ttl_time": "Активное время",
     "details": "К-во деталей",
     "velocity_penalty": "Управляемость",
+    "activation_delay": "Задержка активации",
 
     //Production sm
     "Production_sm": "Автофабрика",
@@ -109,10 +154,10 @@ const locales = {
     "sharp":"Сжт.Шарп",
 
     //Alliance control
-    "Aliance_controller":"Панель свой/чужой",
+    "Alliance_controller":"Панель свой/чужой",
     "mark_as_allias":"Добавить",
 
-    //Engineer 
+    //Engineer
     "assign_team": "Назначить рем.команду",
     "hp": "Целостность",
     "upgrade_level": "Уровень апгрейда",
@@ -132,7 +177,6 @@ const locales = {
     "InteractionControl": "Управление захватом",
 
     //roles
-    "username": "Офицер",
     "captain": "Капитан",
     "navigator": "Навигатор",
     "cannoneer": "Канонир",
@@ -146,15 +190,17 @@ const locales = {
     "CURSOR_POS": "Координаты курсора",
     "SCALE": "Масштаб",
     "common_radar":"Общий радар",
-
+    "reset":"сброс",
 
     //CapPointsController
     "CapPointsController": "Навигационные метки",
     "MarkLetter": "Метка",
     "Position": "Координаты",
     "Status": "Статус",
-    "select": "Поставить",
+    "aсtivate": "Поставить",
     "deaсtivate": "Сбросить",
+    "is_set": "Установлена",
+    "not_set": "Отсутствует",
 
     //solar_flares
     "time_to_flare": "До начала Вспышки[c]",
@@ -164,10 +210,8 @@ const locales = {
     "high":"Высокая"
 }
 
-
 export function get_locales(s) {
-    if (s in locales) {
-        return locales[s]
-    }
-    return s
+	if (s in locales) return locales[s];
+
+	return s;
 }

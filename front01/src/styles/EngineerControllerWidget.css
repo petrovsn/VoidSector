@@ -1,42 +1,34 @@
-
-.EngineerControllerWidget{
- display: flex;
- flex-direction: column;
-
-
-
-
-  
+.EngineerControllerWidget {
+	display: flex;
+	flex-direction: column;
 }
 
-.OverviewWidget{
- display: flex;
- flex-direction: row;
-}
-.SystemOvervieweWidget{
- display: flex;
- flex-direction: column;
+.OverviewWidget {
+	display: flex;
+	flex-direction: row;
+	border: 1px solid;
 }
 
-.teamAssignController{
- display: flex;
- flex-direction: column;
-}
-.teamAssignBtnBlock{
- display: grid;
- grid-template-columns: 25% 25% 25% 25%
+.SystemOvervieweWidget {
+	display: flex;
+	flex-direction: column;
 }
 
-.ShipOvervieweWidget{
- margin-right: 10px;
+.teamAssignController {
+	display: flex;
+	flex-direction: column;
+}
+.teamAssignBtnBlock {
+	display: grid;
+	grid-template-columns: 25% 25% 25% 25%;
 }
 
-.EngineerSystemsLayer{
- display: grid;
- grid-template-columns: 50% 50%;
- border: 1px solid black;
+.ShipOvervieweWidget {
+	margin-right: 10px;
+}
 
-
-
-  
+.EngineerSystemsLayer {
+	display: grid;
+	grid-template-columns: 50% 50%;
+	border: 1px solid black;
 }

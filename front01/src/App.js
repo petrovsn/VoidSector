@@ -1,195 +1,207 @@
+import './styles/App.css';
 
-import './styles/App.css'
-
-// import the socket
-import React from 'react'
+import React from 'react';
+import SecureLS from 'secure-ls';
 
 import { Administration } from './Administration';
 import { PilotStation } from './PilotStation';
 import { MapEditor } from './MapEditor';
-import './styles/basic.css'
-import { is_local } from './modules/configs/configs';
 import { ConfigEditor } from './ConfigEditor';
 import { MedicStation } from './MedicStation';
 import { CommonRadarStation } from './CommonRadarStation';
 
-import { send_command } from './modules/network/connections';
-import './styles/InteractionControlWidget.css'
-import './styles/Widgets.css'
-import './styles/RndControlWidget.css'
-import './styles/basic.css'
-import './styles/AdminSystemViewer.css'
-import './styles/common.css'
-import './styles/ProjectileBuilderWidget.css'
-import './styles/CrewControlWidget.css'
-import './styles/EngineerControllerWidget.css'
-import './styles/ProductionSM.css'
-import './styles/ShipsDisplay.css'
-import './styles/Plague.css'
-
-import { get_http_address } from './modules/network/connections';
+import { is_local } from './modules/configs/configs';
+import { get_http_address, send_command } from './modules/network/connections';
 import { timerscounter } from './modules/utils/updatetimers';
 import { get_locales } from './modules/locales/locales';
 import { GameMastering } from './GameMastering';
+
+import './styles/basic.css';
+import './styles/InteractionControlWidget.css';
+import './styles/Widgets.css';
+import './styles/RndControlWidget.css';
+import './styles/AdminSystemViewer.css';
+import './styles/common.css';
+import './styles/ProjectileBuilderWidget.css';
+import './styles/CrewControlWidget.css';
+import './styles/EngineerControllerWidget.css';
+import './styles/ProductionSM.css';
+import './styles/ShipsDisplay.css';
+import './styles/Plague.css';
+
+const EVENT_AVAILABLE_MODULES_UPDATE = 'available_modules_update';
+const EVENT_LOGIN_STATE_UPDATE = 'login_state_update';
+
+const USERNAME = 'username';
+const MODULE = 'module';
+
+const local_storage = new SecureLS();
+
 class LoginController {
-    constructor() {
-        this.username = "admin"
-        this.available_modules = []
-    }
-    login = (username) => {
-        this.username = username
-        this.update_available_roles()
-    }
+	constructor() {
+		this.username = local_storage.get(USERNAME);
+		this.available_modules = [];
 
-    get_username = () => {
-        return this.username
-    }
+		if (this.username) {
+			this._update_available_modules();
+			this._startTimer();
+		}
+	}
 
-    is_logged = () => {
-        return this.username
-    }
+	_startTimer = () => {
+		timerscounter.add(this.constructor.name, setInterval(this._update_available_modules, 1000));
+	};
 
-    get_available_roles = () => {
-        return this.available_modules
-    }
+	_stopTimer = () => {
+		clearInterval(timerscounter.get(this.constructor.name));
+	};
 
-    update_available_roles = () => {
-        var myInit = {
-            method: "GET",
-            headers: { "username": this.username },
-        }
+	_set_modules(modules) {
+		if (JSON.stringify(this.available_modules) !== JSON.stringify(modules)) {
+			this.available_modules = modules;
+			document.dispatchEvent(new Event(EVENT_AVAILABLE_MODULES_UPDATE));
+		}
+	}
 
-        return fetch(get_http_address() + "/users/roles/list", myInit)
-            .then(response => {
-                let code = response.status;
-                if (code === 200) {
-                    return response.json()
-                }
-            }).then(data => {
-                this.available_modules = data
-                //console.log(this.available_modules)
-            }).catch(data => {
-                //console.log(data)
-            })
-    }
+	_update_available_modules = async () => {
+		return fetch(get_http_address() + '/users/roles/list', {
+			method: 'GET',
+			headers: { username: this.username }
+		})
+			.then((response) => {
+				if (response.status === 200) return response.json();
+			})
+			.then(this._set_modules.bind(this))
+			.catch((err) => console.log(err));
+	};
+
+	login = async ({ username, password }) => {
+		return fetch(get_http_address() + '/users/login', {
+			method: 'GET',
+			headers: { Username: username, Password: password }
+		})
+			.then((response) => {
+				if (response.status === 200) return response.status;
+			})
+			.then((code) => {
+				if (code === 200) {
+					local_storage.set(USERNAME, username);
+
+					this.username = username;
+					this._update_available_modules();
+
+					this._stopTimer();
+					this._startTimer();
+
+					document.dispatchEvent(new Event(EVENT_LOGIN_STATE_UPDATE));
+
+					send_command('ship.med_sm', 'Sirocco', 'log_in', { role: username }, true);
+					send_command('connection', '', 'auth_login', { password: password }, true);
+				}
+			});
+	};
+
+	logout = () => {
+		this._stopTimer();
+
+		local_storage.remove(USERNAME);
+		local_storage.remove(MODULE);
+
+		this.username = null;
+		this._set_modules([]);
+
+		document.dispatchEvent(new Event(EVENT_LOGIN_STATE_UPDATE));
+
+		send_command('ship.med_sm', 'Sirocco', 'log_out', { role: loginController.get_username() }, true);
+	};
+
+	get_username = () => {
+		return this.username;
+	};
+
+	is_logged = () => {
+		return !!this.username;
+	};
+
+	get_available_modules = () => {
+		return this.available_modules;
+	};
 }
 
-let loginController = new LoginController()
+const loginController = new LoginController();
 
 class LoginWindow extends React.Component {
-    constructor() {
-        super()
-        this.state = {
-            "Username": "",
-            "Password": ""
-        }
-    }
-
-    onLogin = () => {
-        var myInit = {
-            method: "GET",
-            headers: this.state
-        }
-
-        return fetch(get_http_address() + "/users/login", myInit)
-            .then(response => {
-                let code = response.status;
-                if (code === 200) {
-                    return code
-                }
-
-            }).then(code => {
-                if (code === 200) {
-                    //console.log("login", this.state.Username)
-                    loginController.login(this.state.Username)
-                    send_command("ship.med_sm", "Sirocco", "log_in", { "role": this.state.Username }, true)
-                    send_command("connection", "", "auth_login", { "password": this.state.Password }, true)
-                    this.props.onLogin()
-                }
-            })
-    }
-
-
-    render() {
-        return <div className='LoginWindow'>
-            <label>username:<input onChange={(e) => { this.setState({ "Username": e.target.value }) }}></input></label>
-            <label>password:<input onChange={(e) => { this.setState({ "Password": e.target.value }) }}></input></label>
-            <button onClick={this.onLogin}>login</button>
-        </div>
-    }
+	render() {
+		return (
+			<div className="LoginWindow">
+				<label>
+					{get_locales(USERNAME)}:{' '}
+					<input
+						onChange={(e) => {
+							this.setState({ username: e.target.value });
+						}}
+					></input>
+				</label>
+				<label>
+					{get_locales('password')}:{' '}
+					<input
+						type="password"
+						onChange={(e) => {
+							this.setState({ password: e.target.value });
+						}}
+					></input>
+				</label>
+				<button onClick={() => loginController.login(this.state)}>login</button>
+			</div>
+		);
+	}
 }
 
-
 class Navigation extends React.Component {
-    constructor(props) {
-        super(props);
-        this.state = {
-            available_modules: [],
-            selected_module: "admin"
-        }
-    }
+	onModulesUpdate() {
+		let modules = loginController.get_available_modules();
+		if (modules.length) {
+			if (!this.props.module) this.props.selectModule(modules[0]);
+			else if (!modules.includes(this.props.module)) this.props.selectModule(null);
+		}
 
-    componentDidMount() {
-        let timer_id = timerscounter.get(this.constructor.name)
-        if (!timer_id) {
-            clearInterval(timer_id)
-        }
-        timer_id = setInterval(this.update_available_modules, 1000)
-        timerscounter.add(this.constructor.name, timer_id)
-    }
+		this.forceUpdate();
+	}
 
-    componentWillUnmount() {
-        let timer_id = timerscounter.get(this.constructor.name)
-        clearInterval(timer_id)
-    }
+	componentDidMount() {
+		this.onModulesUpdate();
+		document.addEventListener(EVENT_AVAILABLE_MODULES_UPDATE, this.onModulesUpdate.bind(this));
+	}
 
-    update_available_modules = () => {
-        loginController.update_available_roles()
-        this.forceUpdate()
-    }
+	render() {
+		let list = loginController.get_available_modules();
+		let list_nav = [];
 
-    run_simulation = () => {
-        send_command("server", null, "run", null, true)
-    }
+		for (let i in list) {
+			let val = get_locales(list[i]);
+			let item_name = list[i];
+			if (item_name === this.props.module) val = <b>{val}</b>;
 
-    onSelectModule = (module) => {
-        this.setState({ 'selected_module': module })
-        this.props.on_module_selection(module)
-    }
+			list_nav.push(
+				<label
+					key={item_name}
+					className="Navigation_item"
+					onClick={() => {
+						this.props.selectModule(item_name);
+					}}
+				>
+					{val}
+				</label>
+			);
+		}
 
-    render() {
-        let list = loginController.get_available_roles()
+		list_nav.push(
+			<button key="logout" onClick={loginController.logout}>
+				{get_locales('LOGOUT')}
+			</button>
+		);
 
-        if (!this.state.selected_module) {
-            this.onSelectModule(list[0])
-        }
-        else {
-            if (!list.includes(this.state.selected_module)) {
-                this.onSelectModule(null)
-            }
-        }
-        let list_nav = []
-        for (let i in list) {
-            let val = get_locales(list[i])
-            if (list[i] === this.props.module) {
-                val = <b>{get_locales(list[i])}</b>
-
-            }
-
-            list_nav.push(<label className="Navigation_item" onClick={() => {
-                this.onSelectModule(list[i])
-
-            }}>{val}</label>)
-
-
-        }
-
-        list_nav.push(<button
-            onClick={this.props.onLogout}>
-            LOGOUT
-        </button>)
-
-        /*list_nav.push(<button
+		/*list_nav.push(<button
          onClick={(e) => {
          send_command("server", null, "run", null, true)
          }}>
@@ -204,165 +216,108 @@ class Navigation extends React.Component {
          PAUSE
         </button>)*/
 
-
-        return (<div
-            className="Navigation">
-            <b>Navigation:</b>
-
-            {list_nav}
-
-        </div>)
-    }
+		return (
+			<div className="Navigation">
+				<b>{get_locales('Navigation')}:</b>
+				{list_nav}
+			</div>
+		);
+	}
 }
-
 
 class ModuleRenderer extends React.Component {
-    constructor(props) {
-        super(props);
-        this.state = {
+	render() {
+		switch (this.props.module) {
+			case 'map_editor':
+				return <MapEditor></MapEditor>;
 
-        }
-    }
+			case 'admin':
+				return <Administration selectModule={this.props.selectModule}></Administration>;
 
-    render() {
+			case 'game_master':
+				return (
+					<GameMastering
+						username={loginController.get_username()}
+						selectModule={this.props.selectModule}
+					></GameMastering>
+				);
 
+			case 'pilot':
+				return <PilotStation username={loginController.get_username()} admin={true}></PilotStation>;
 
-        switch (this.props.module) {
-            case 'map_editor':
-                return (<MapEditor></MapEditor>)
-            case 'admin':
-                return (<Administration
-                    on_module_selection={this.props.on_module_selection}
-                ></Administration>)
+			case 'navigator':
+				return <PilotStation username={loginController.get_username()} navigator={true}></PilotStation>;
 
+			case 'engineer':
+				return <PilotStation username={loginController.get_username()} engineer={true}></PilotStation>;
 
-            case 'game_master':
-                return (<GameMastering
-                    username={loginController.get_username()}
-                    on_module_selection={this.props.on_module_selection}
-                ></GameMastering>)
+			case 'cannoneer':
+				return <PilotStation username={loginController.get_username()} cannoneer={true}></PilotStation>;
 
-            case 'pilot':
-                return (<PilotStation
-                    username={loginController.get_username()}
-                    admin={true}
-                ></PilotStation>)
+			case 'engineer_old':
+				return <PilotStation username={loginController.get_username()} engineer_old={true}></PilotStation>;
 
-            case 'navigator':
-                return (<PilotStation
-                    username={loginController.get_username()}
-                    navigator={true}
-                ></PilotStation>)
+			case 'captain':
+				return <PilotStation username={loginController.get_username()} captain={true}></PilotStation>;
 
-            case 'engineer':
-                return (<PilotStation
-                    username={loginController.get_username()}
-                    engineer={true}
-                ></PilotStation>)
+			case 'config_editor':
+				return <ConfigEditor key="ConfigEditor" />;
 
-            case 'cannoneer':
-                return (<PilotStation
-                    username={loginController.get_username()}
-                    cannoneer={true}
-                ></PilotStation>)
+			case 'NPC_pilot':
+				return <PilotStation NPC_pilot={true}></PilotStation>;
 
-            case 'engineer_old':
-                return (<PilotStation
-                    username={loginController.get_username()}
-                    engineer_old={true}
-                ></PilotStation>)
+			case 'medic':
+				return <MedicStation username={loginController.get_username()}></MedicStation>;
 
-            case 'captain':
-                return (<PilotStation
-                    username={loginController.get_username()}
-                    captain={true}
-                ></PilotStation>)
+			case 'common_radar':
+				return <CommonRadarStation />;
 
-            case "config editor":
-                return (<ConfigEditor key="ConfigEditor" />)
-
-            case 'NPC_pilot':
-                return (<PilotStation
-                    NPC_pilot={true}
-                ></PilotStation>)
-
-            case 'medic':
-                return (<MedicStation
-                    username={loginController.get_username()}
-                ></MedicStation>)
-
-            case 'common_radar':
-                return  (<CommonRadarStation/>)
-
-            default:
-                return (<div>
-                    "Module not available"
-                </div>)
-        }
-
-    }
+			default:
+				return <div>{get_locales('Module not available')}</div>;
+		}
+	}
 }
 
-
-
 class MainApp extends React.Component {
-    constructor(props) {
-        super(props);
-        this.state = {
-            "module": "config editor"
-        }
-    }
+	constructor(props) {
+		super(props);
+		this.state = {
+			module: local_storage.get(MODULE)
+		};
+	}
 
-    on_module_selection = (module_name) => {
-        this.setState({
-            "module": module_name
-        })
-    }
+	selectModule = (module_name) => {
+		this.setState({ module: module_name });
+		local_storage.set(MODULE, module_name);
+	};
 
-    render() {
-        if (is_local()) {
-            if (window.location.host.split(':')[0] !== "localhost") return <div>Test NPM Server</div>
-        }
+	render() {
+		if (is_local() && window.location.host.split(':')[0] !== 'localhost') return <div>Test NPM Server</div>;
 
-        return (<div className='App'
-            key="App">
-            <Navigation
-                onLogout={this.props.onLogout}
-                module={this.state.module}
-                on_module_selection={this.on_module_selection}
-            >
-
-            </Navigation>
-            <ModuleRenderer
-                key="ModuleRenderer"
-                module={this.state.module}
-                on_module_selection={this.on_module_selection}
-            >
-            </ModuleRenderer>
-        </div>)
-
-    }
+		return (
+			<div className="App" key="App">
+				<Navigation module={this.state.module} selectModule={this.selectModule}></Navigation>
+				<ModuleRenderer
+					key="ModuleRenderer"
+					module={this.state.module}
+					selectModule={this.selectModule}
+				></ModuleRenderer>
+			</div>
+		);
+	}
 }
 
 class App extends React.Component {
-    constructor() {
-        super()
-        this.state = {
-            "logged": true
-        }
-    }
-    onLogout = (e) => {
-        this.setState({ "logged": false })
-        send_command("ship.med_sm", "Sirocco", "log_out", { "role": loginController.get_username() }, true)
-    }
-    render() {
-        if (this.state.logged) {
-            return <MainApp onLogout={this.onLogout} />
-        }
-        return <LoginWindow onLogin={() => {
-            this.setState({ "logged": true })
-        }} />
-    }
+	componentDidMount() {
+		document.addEventListener(EVENT_LOGIN_STATE_UPDATE, () => {
+			this.forceUpdate();
+		});
+	}
+
+	render() {
+		if (loginController.is_logged()) return <MainApp />;
+		return <LoginWindow />;
+	}
 }
 
 export default App;
