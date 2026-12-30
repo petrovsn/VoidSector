@@ -9,10 +9,10 @@ from modules.physEngine.interactable_objects.container import intact_Container, 
 from modules.ship.ship import Ship, NPC_Ship
 from modules.ship.shipPool import ShipPool_Singleton
 from random import randint
-from modules.utils import ConfigLoader, Command
+from modules.utils import ConfigLoader, Command, logger
 from modules.physEngine.predictor import TrajectoryPredictor_controller
-# from modules.physEngine.core import lBodyPool_Singleton
 import json
+import os
 from modules.physEngine.entity_id_groups_controller import EntityIDGroupsController
 import traceback
 from modules.physEngine.zones.meteors_zone import MeteorsCloud
@@ -89,9 +89,8 @@ class MapLoader:
                 SolarFlareActivator().put_description(
                     map_data["SolarFlareActivator"])
 
-        except Exception as e:
-            pass
-            print(traceback.format_exc())
+        except Exception:
+            logger.exception("load_map_with_name failed")
             self.hBodies.clear()
             self.cShips.clear()
             self.lBodies.clear()
@@ -110,8 +109,8 @@ class MapLoader:
 
             object.put_description(descr, forced=True)
             return object
-        except Exception as e:
-            pass  # print("map loader", repr(e))
+        except Exception:
+            logger.warning("map loader: failed to load hbody %s", repr(descr.get("type")))
         return None
 
     def get_ship_from_description(self, mark_id, descr):
@@ -168,35 +167,13 @@ class MapLoader:
 
         return is_ship, result
 
-        ship1 = Ship(pos_x, pos_y, mark_id=mark_id)
-        return ship1
-
     def load_map(self):
-        # self.load_map_with_name("triangle3.json")
-        """self.hBodies.clear()
-
-        count = randint(1,4)
-
-        scale = 1
-        area_radius = int(scale*self.grid_step)
-        for i in range(count):
-                        pos_x = randint(-area_radius,area_radius)
-                        pos_y = randint(-area_radius,area_radius)
-                        self.hBodies.add(hBody(pos_x, pos_y,200))"""
-
-        """for pos_x, pos_y, gr in [(-2*self.grid_step,0,self.grid_step),
-                                                                                                                                                (2*self.grid_step,0,self.grid_step),
-                                                                                                                                                (0,0,self.grid_step)]:
-                                                self.hBodies.add(ResourceAsteroid(pos_x, pos_y,gr))
-
-                                for pos_x, pos_y, gr in [
-                                                                                                                                                (-self.grid_step,-0.866*2*self.grid_step,self.grid_step),
-                                                                                                                                                (self.grid_step,-0.866*2*self.grid_step,self.grid_step),
-                                                                                                                                                (-self.grid_step,0.866*2*self.grid_step,self.grid_step),
-                                                                                                                                                (self.grid_step, 0.866*2*self.grid_step,self.grid_step),
-                                                                                                                                                ]:
-                                                self.hBodies.add(hBody(pos_x, pos_y,gr))"""
-        # TrajectoryPredictor_controller().update_hbodies_location()
+        # загружаем карту по умолчанию при старте сектора
+        default_map = "study_1.json"
+        if os.path.exists(f"maps/{default_map}"):
+            self.load_map_with_name(default_map)
+        else:
+            logger.warning("default map %s not found, sector is empty", default_map)
 
     def load_ships(self):
         ConfigLoader().update()

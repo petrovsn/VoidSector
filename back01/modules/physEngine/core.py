@@ -548,20 +548,29 @@ class CrossDistancePool:
 
     def update(self):
         self.distances = {}
-        avg_hbody_count = []
-        for lbody_idx in self.lBodies.bodies:
-            for lbody2_idx in self.lBodies.bodies:
-                key = (lbody_idx, lbody2_idx)
-                key_alt = (lbody2_idx, lbody_idx)
-                if key_alt not in self.distances:
-                    distance = self.lBodies.bodies[lbody_idx].get_distance2entity_hard(
-                        self.lBodies.bodies[lbody2_idx])
-                    self.distances[key] = distance
+        bodies = self.lBodies.bodies
+        ids = list(bodies.keys())
+        n = len(ids)
 
+        # попарные расстояния между lBodies считаем векторизованно (numpy),
+        # вместо O(n^2) python-цикла с np.linalg.norm на каждой паре
+        if n > 0:
+            positions = np.array(
+                [bodies[i].get_position_np() for i in ids], dtype=np.float64)
+            diff = positions[:, None, :] - positions[None, :, :]
+            dists = np.linalg.norm(diff, axis=2)
+            for a in range(n):
+                for b in range(a, n):
+                    d = dists[a, b]
+                    self.distances[(ids[a], ids[b])] = d
+                    if a != b:
+                        self.distances[(ids[b], ids[a])] = d
+
+        avg_hbody_count = []
+        for lbody_idx in ids:
             req_hbodies_idx = self.lBodies.get(
                 lbody_idx).get_surrounding_hbodies_ids()
             avg_hbody_count.append(len(req_hbodies_idx))
-            # ChunkController().get_active_hbodies(): #self.hBodies.bodies:
             for hbody_idx in req_hbodies_idx:
                 if hbody_idx:
                     distance = self.lBodies[lbody_idx].get_distance2entity_hard(

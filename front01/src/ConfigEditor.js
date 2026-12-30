@@ -4,6 +4,7 @@ import React from 'react'
 import { send_command, get_http_address } from './modules/network/connections.js'
 
 import { timerscounter } from './modules/utils/updatetimers.js';
+import { admin_key } from './modules/configs/configs';
 
 
 import './styles/Administration.css'
@@ -50,6 +51,7 @@ export class ConfigEditor extends React.Component {
  var myInit = {
   method: "GET",
   headers: {
+   "X-Admin-Key": admin_key
   },
  }
 
@@ -81,6 +83,7 @@ export class ConfigEditor extends React.Component {
  var myInit = {
   method: "GET",
   headers: {
+   "X-Admin-Key": admin_key
   },
  }
 

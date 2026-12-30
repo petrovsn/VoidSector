@@ -22,12 +22,13 @@ export class Administration extends React.Component {
 
     componentDidMount() {
         let timer_id = timerscounter.get(this.constructor.name)
-        if (!timer_id) {
+        if (timer_id) {
             clearInterval(timer_id)
         }
+        // обновляем админ-панель 1 раз в секунду — чаще для текстовых метрик не нужно
         timer_id = setInterval(() => {
             this.forceUpdate()
-        }, 30)
+        }, 1000)
         timerscounter.add(this.constructor.name, timer_id)
     }
 

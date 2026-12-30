@@ -2,6 +2,7 @@
 import React from 'react'
 import { send_command, get_navdata, get_http_address } from '../network/connections';
 import { timerscounter } from '../utils/updatetimers';
+import { admin_key } from '../configs/configs';
 
 export class HBodiesSelector extends React.Component {
     constructor(props) {
@@ -423,6 +424,7 @@ export class MapLoader extends React.Component {
         var myInit = {
             method: "GET",
             headers: {
+                "X-Admin-Key": admin_key
             },
         }
 
@@ -515,6 +517,7 @@ export class ShipScreenLoader extends React.Component {
         var myInit = {
             method: "GET",
             headers: {
+                "X-Admin-Key": admin_key
             },
         }
 

@@ -14,6 +14,7 @@ import { MedicStation } from './MedicStation';
 import { CommonRadarStation } from './CommonRadarStation';
 
 import { send_command } from './modules/network/connections';
+import { get_websocket_status } from './modules/network/connections';
 import './styles/InteractionControlWidget.css'
 import './styles/Widgets.css'
 import './styles/RndControlWidget.css'
@@ -87,8 +88,12 @@ class LoginWindow extends React.Component {
 
     onLogin = () => {
         var myInit = {
-            method: "GET",
-            headers: this.state
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                "username": this.state.Username,
+                "password": this.state.Password
+            })
         }
 
         return fetch(get_http_address() + "/users/login", myInit)
@@ -176,7 +181,7 @@ class Navigation extends React.Component {
 
             }
 
-            list_nav.push(<label className="Navigation_item" onClick={() => {
+            list_nav.push(<label key={list[i]} className="Navigation_item" onClick={() => {
                 this.onSelectModule(list[i])
 
             }}>{val}</label>)
@@ -212,6 +217,57 @@ class Navigation extends React.Component {
             {list_nav}
 
         </div>)
+    }
+}
+
+
+class ConnectionStatusWidget extends React.Component {
+    constructor(props) {
+        super(props);
+        this.state = { status: "connecting" }
+    }
+
+    componentDidMount() {
+        let timer_id = timerscounter.get("ConnectionStatusWidget")
+        if (timer_id) {
+            clearInterval(timer_id)
+        }
+        timer_id = setInterval(() => {
+            this.setState({ status: get_websocket_status() })
+        }, 1000)
+        timerscounter.add("ConnectionStatusWidget", timer_id)
+    }
+
+    componentWillUnmount() {
+        let timer_id = timerscounter.get("ConnectionStatusWidget")
+        clearInterval(timer_id)
+    }
+
+    render() {
+        const status = this.state.status
+        let label = status
+        let color = "#888888"
+        if (status === "connected") color = "#00aa00"
+        if (status === "disconnected") color = "#cc0000"
+        if (status === "error") color = "#cc0000"
+        if (status === "connecting") color = "#cc8800"
+        if (status === "connected") return null
+        return (
+            <div className="ConnectionStatusWidget" style={{
+                position: "fixed",
+                top: 0,
+                left: 0,
+                right: 0,
+                zIndex: 10000,
+                background: color,
+                color: "white",
+                textAlign: "center",
+                padding: "2px",
+                fontWeight: "bold"
+            }}>
+                {get_locales("connection_status")}: {label}
+            </div>
+        )
     }
 }
 
@@ -326,6 +382,7 @@ class MainApp extends React.Component {
 
         return (<div className='App'
             key="App">
+            <ConnectionStatusWidget />
             <Navigation
                 onLogout={this.props.onLogout}
                 module={this.state.module}

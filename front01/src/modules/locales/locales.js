@@ -161,7 +161,10 @@ const locales = {
     "time_to_next_sf_phase": "До окончания вспышки[c]",
     "sf_probability": "Вероятность вспышки",
     "low":"Низкая",
-    "high":"Высокая"
+    "high":"Высокая",
+
+    //connection
+    "connection_status": "Соединение"
 }
 
 

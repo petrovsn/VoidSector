@@ -1,15 +1,21 @@
 from datetime import datetime, timedelta
+from modules.utils import ConfigLoader
 
-passwords = {
-    "captain": "pjkjn",
-    "navigator": "vtxnf",
-    "cannoneer": "vcnbn",
-    "engineer": "fdfyn",
-    "medic": "ljrnj",
-    "admin": "cfvjt",
-    "pilot": "rfvbr",
-    "master_medic": "jkbnd"
-}
+_PASSWORD_USERNAMES = [
+    "captain", "navigator", "cannoneer", "engineer",
+    "medic", "admin", "pilot", "master_medic",
+]
+
+
+def _load_passwords():
+    cfg = ConfigLoader()
+    result = {}
+    for username in _PASSWORD_USERNAMES:
+        try:
+            result[username] = cfg.get(f"users.{username}")
+        except Exception:
+            result[username] = ""
+    return result
 
 
 class UniversalPasswlrdController:
@@ -19,11 +25,19 @@ class UniversalPasswlrdController:
         if cls._instance is None:
             cls._instance = super(
                 UniversalPasswlrdController, cls).__new__(cls)
+            try:
+                upass = ConfigLoader().get("security.universal_password")
+            except Exception:
+                upass = "newbvd"
             cls._instance.universal_passwords = {
-                "newbvd": True
+                upass: True
             }
-
-            cls._instance.universal_password_ttl = timedelta(seconds=30)
+            try:
+                ttl = ConfigLoader().get(
+                    "security.universal_password_ttl_sec", int)
+            except Exception:
+                ttl = 30
+            cls._instance.universal_password_ttl = timedelta(seconds=ttl)
             cls._instance._temporary_access_tokens = {}
 
         return cls._instance
@@ -45,9 +59,16 @@ class UniversalPasswlrdController:
         return False
     
     def restore(self):
-        self.universal_passwords = {
-                "newbvd": True}
-        self.universal_password_ttl = timedelta(seconds=60)
+        try:
+            upass = ConfigLoader().get("security.universal_password")
+        except Exception:
+            upass = "newbvd"
+        self.universal_passwords = {upass: True}
+        try:
+            ttl = ConfigLoader().get("security.universal_password_ttl_sec", int)
+        except Exception:
+            ttl = 60
+        self.universal_password_ttl = timedelta(seconds=ttl)
         self._temporary_access_tokens = {}
 
     def get_upass_status(self):
@@ -71,6 +92,7 @@ class UserData:
     def __init__(self, username):
         self.username = username
         self.password = ""
+        passwords = _load_passwords()
         if username in passwords:
             self.password = passwords[username]
         self.roles = {"map_editor": False, "admin": False, "game_master": False, "pilot": False, "captain": False,

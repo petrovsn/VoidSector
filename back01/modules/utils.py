@@ -2,8 +2,15 @@
 
 import configparser
 import functools
+import logging
 import traceback
 from queue import Queue
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s [%(name)s] %(message)s",
+)
+logger = logging.getLogger("voidsector")
 
 
 class Command:
@@ -57,13 +64,17 @@ def catch_exception(function):
         try:
             result = function(*args, **kw)
             return result
-        except Exception as e:
-            pass
+        except Exception:
+            logger.exception("Exception in %s", function.__name__)
     return wrapper
 
 
 def get_dt_ms(t1, t2):
-    return round((t2-t1).microseconds/1000000, 4)
+    # Возвращает разницу в секундах (дробное число).
+    # Поддерживает как datetime, так и float-результаты time.perf_counter().
+    if isinstance(t1, float) and isinstance(t2, float):
+        return round(t2 - t1, 4)
+    return round((t2 - t1).total_seconds(), 4)
 
 
 class ConfigLoader:
@@ -119,9 +130,8 @@ class ConfigLoader:
                 value = inner_dict[field]
                 config_object.set(section, field, str(value))
 
-        file = open("configs/"+filename+".ini", "w")
-        config_object.write(file)
-        file.close()
+        with open("configs/"+filename+".ini", "w") as file:
+            config_object.write(file)
         # self.config = configparser.ConfigParser()
         # self.config.read(f"configs/{filename}")
 

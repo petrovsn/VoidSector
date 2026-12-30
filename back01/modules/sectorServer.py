@@ -1,12 +1,10 @@
-from modules.utils import Command, catch_exception, get_dt_ms, PerformanceCollector
+from modules.utils import Command, catch_exception, get_dt_ms, PerformanceCollector, logger
 import sys
 import numpy as np
 from modules.physEngine.quests.quest_controller import QuestPointsController
 from modules.physEngine.entity_id_groups_controller import EntityIDGroupsController
 from modules.physEngine.solar_flare.solar_flar_activator import SolarFlareActivator
 from modules.ship.projectile_blueprints import ProjectileConstructorController
-from random import randint
-from sys import getsizeof
 import traceback
 from datetime import datetime
 from modules.utils import ConfigLoader
@@ -24,8 +22,6 @@ from modules.physEngine.core import hBodyPool_Singleton
 import multiprocessing as mp
 import time
 import asyncio
-from random import randrange
-from math import *
 
 from enum import Enum
 from modules.physEngine.plague2 import PlagueMatrix
@@ -104,26 +100,32 @@ class EngineSector_interactor:
     # =============ИСХОДЯЩИЙ ПОТОК================================================================
 
     def get_sector_map(self, key=None):
-        data = {}
         try:
-            if self.out_sector_data["server_is_alive"] == False:
+            if not hasattr(self, "out_sector_data"):
+                return EngineSector_interactor.output_template
+            if self.out_sector_data.get("server_is_alive") != True:
                 return EngineSector_interactor.output_template
 
-            if key != None:
-                data = self.out_sector_data[f"{key}_field_view"]
-
+            if key:
+                field_key = f"{key}_field_view"
+                if field_key in self.out_sector_data:
+                    data = dict(self.out_sector_data[field_key])
+                else:
+                    # корабль/сущность ещё не существует — отдаём глобальную карту
+                    data = dict(self.out_sector_data.get("global_field_view", {}))
             else:
-                data = self.out_sector_data["global_field_view"]
-                data["ships_state"] = self.out_sector_data["ships_state"]
-                data["stations_state"] = self.out_sector_data["stations_state"]
+                data = dict(self.out_sector_data.get("global_field_view", {}))
+                data["ships_state"] = self.out_sector_data.get("ships_state")
+                data["stations_state"] = self.out_sector_data.get("stations_state")
 
-            data["performance"] = self.out_sector_data["performance"]
-            data["systems_state"] = self.out_sector_data["systems_state"]
-            data["solar_flare"] = self.out_sector_data["solar_flare"]
-            data["medicine"] = self.out_sector_data["medicine"]
-            data["map_border"] = self.out_sector_data["map_border"]
+            data["performance"] = self.out_sector_data.get("performance")
+            data["systems_state"] = self.out_sector_data.get("systems_state")
+            data["solar_flare"] = self.out_sector_data.get("solar_flare")
+            data["medicine"] = self.out_sector_data.get("medicine")
+            data["map_border"] = self.out_sector_data.get("map_border")
 
         except Exception as e:
+            logger.warning("get_sector_map failed: %s", repr(e))
             return EngineSector_interactor.output_template
 
         return data
@@ -140,9 +142,12 @@ class EngineSector_interactor:
         return self.out_sector_data['plague_matrix']
 
     def get_status(self):
+        if not hasattr(self, "p"):
+            return {"EngineSector": "NOT_STARTED"}
         self.p.join(timeout=0)
         if self.p.is_alive():
             return {"EngineSector": "OK"}
+        return {"EngineSector": "DEAD"}
 
     def get_blueprints(self, mark_id):
         blueprints = self.out_sector_data["projectile_blueprints"]
@@ -182,6 +187,14 @@ class EngineSector:
         self.quest_points_controller = QuestPointsController()
 
         self.trajectoryPredictor_controller = TrajectoryPredictor_controller()
+
+        # кэшируем синглтоны, чтобы не обращаться к ним как к функциям в горячем цикле
+        self.entity_id_groups = EntityIDGroupsController()
+        self.performance_collector = PerformanceCollector()
+        self.projectile_constructor = ProjectileConstructorController()
+        self.world_constants = WorldPhysConstants()
+        self._frame_size_cache = 0
+        self._local_frame = 0
 
         self.map_loader = MapLoader()
         self.map_editor = MapEditor()
@@ -231,11 +244,12 @@ class EngineSector:
                 }"""
 
     async def read_input_data(self):
+        loop = asyncio.get_event_loop()
         while True:
-            await asyncio.sleep(0.02)
-            while not self.in_queue.empty():
-                command = Command(self.in_queue.get())
-                self.proceed_command(command)
+            # блокирующее чтение из mp.Queue вынесено в поток, чтобы не опрашивать в цикле
+            message = await loop.run_in_executor(None, self.in_queue.get)
+            command = Command(message)
+            self.proceed_command(command)
 
     def proceed_command(self, command: Command):
         try:
@@ -268,7 +282,7 @@ class EngineSector:
                 self.proceed_station_command(command)
 
         except Exception as e:
-            print("SectorServer Command Execution", repr(e), )
+            logger.error("SectorServer Command Execution: %s", repr(e))
             traceback.print_exc(file=sys.stdout)
 
     def proceed_station_command(self, command: Command):
@@ -286,16 +300,16 @@ class EngineSector:
                 self.out_sector_data["map_border"] = params["value"]
 
         except Exception as e:
-            pass#print("SectorServer", repr(e))
+            logger.warning("proceed_station_command: %s", repr(e))
 
     def proceed_server_command(self, command: Command):
         try:
             action = command.get_action()
             params = command.get_params()
             if action == SectorCommandType.SET_PHYSICS:
-                WorldPhysConstants().set_Gconst(command["Gconst"])
-                WorldPhysConstants().set_timestep(command["timestep"])
-                TrajectoryPredictor_controller().set_physics(command)
+                WorldPhysConstants().set_Gconst(params["Gconst"])
+                WorldPhysConstants().set_timestep(params["timestep"])
+                TrajectoryPredictor_controller().set_physics(params)
             if action == "restart":
                 self.map_loader.load_map()
                 self.map_loader.load_ships()
@@ -307,103 +321,104 @@ class EngineSector:
                 self.simulation_is_runned = True
 
         except Exception as e:
-            pass#print("SectorServer", repr(e))
+            logger.warning("proceed_server_command: %s", repr(e))
 
     # ==========ФИЗИКА===============================================================================================
 
     async def update_bodies(self):
-        t1 = datetime.now()
         desiredFPS = 30
         time_interval = 1/desiredFPS
         self.out_sector_data["server_is_alive"] = True
+        t_frame_start = time.perf_counter()
+
+        # локальные ссылки на часто используемые объекты
+        distance_pool = self.distancePool
+        lBodies = self.lBodies
+        hBodies = self.hBodies
+        trigger_handler = self.triggerHandler
+        cShips = self.cShips
+        solar_flare_activator = self.solarFlareActivator
+        global_field_view = self.global_field_view
+        out_sector_data = self.out_sector_data
+        trajectory_predictor = self.trajectoryPredictor_controller
+        entity_id_groups = self.entity_id_groups
+        performance_collector = self.performance_collector
+        projectile_constructor = self.projectile_constructor
+        world_constants = self.world_constants
+
         while True:
             try:
-                dt = datetime.now() - t1
-                t1 = datetime.now()
-
                 if self.simulation_is_runned:
-                    tmp_t0 = datetime.now()
-                    self.distancePool.update()
-                    tmp_t1 = datetime.now()
-                    self.lBodies.iter_loop()  # обработка движения
-                    tmp_t2 = datetime.now()
-                    self.hBodies.iter_loop()  # обработка активности станций
-                    tmp_t3 = datetime.now()
-                    # обработка активированных триггеров
-                    self.triggerHandler.proceed_triggers_list()
-                    tmp_t4 = datetime.now()
-                    self.cShips.next_step()  # шаг расчёта для систем кораблей
-                    tmp_t5 = datetime.now()
-                    self.solarFlareActivator.step()
+                    tmp_t0 = time.perf_counter()
+                    distance_pool.update()
+                    tmp_t1 = time.perf_counter()
+                    lBodies.iter_loop()  # обработка движения
+                    tmp_t2 = time.perf_counter()
+                    hBodies.iter_loop()  # обработка активности станций
+                    tmp_t3 = time.perf_counter()
+                    trigger_handler.proceed_triggers_list()
+                    tmp_t4 = time.perf_counter()
+                    cShips.next_step()  # шаг расчёта для систем кораблей
+                    tmp_t5 = time.perf_counter()
+                    solar_flare_activator.step()
+                else:
+                    tmp_t0 = tmp_t1 = tmp_t2 = tmp_t3 = tmp_t4 = tmp_t5 = time.perf_counter()
 
                 # обновления админского поля зрения
-                tmp_t6 = datetime.now()
-                self.global_field_view["nav_data"]["hBodies"] = self.hBodies.get_bodies_description(
-                )
-                tmp_t7 = datetime.now()
-                self.global_field_view["nav_data"]["lBodies"] = self.lBodies.get_bodies_description(
-                )
-                self.global_field_view["nav_data"]["visible_ships"] = EntityIDGroupsController(
-                ).get("id_labels_detectable")
-                tmp_t8 = datetime.now()
-                self.out_sector_data["global_field_view"] = self.global_field_view
+                tmp_t6 = time.perf_counter()
+                global_field_view["nav_data"]["hBodies"] = hBodies.get_bodies_description()
+                global_field_view["nav_data"]["lBodies"] = lBodies.get_bodies_description()
+                global_field_view["nav_data"]["visible_ships"] = entity_id_groups.get("id_labels_detectable")
+                tmp_t8 = time.perf_counter()
+                out_sector_data["global_field_view"] = global_field_view
 
                 # обновления поля зрения для каждого корабля
-                tmp_t9 = datetime.now()
-
-                for ae_ship_id in self.cShips.ships:
-                    field_view = self.cShips.ships[ae_ship_id].get_viewfield()
-                    self.out_sector_data[f"{ae_ship_id}_field_view"] = field_view
-                tmp_t10 = datetime.now()
+                tmp_t9 = time.perf_counter()
+                for ae_ship_id in cShips.ships:
+                    field_view = cShips.ships[ae_ship_id].get_viewfield()
+                    out_sector_data[f"{ae_ship_id}_field_view"] = field_view
+                tmp_t10 = time.perf_counter()
 
                 # оценка производительности
-                dt = datetime.now() - t1
-                calculation_time = dt.microseconds/1000000
+                calculation_time = time.perf_counter() - t_frame_start
+                t_frame_start = time.perf_counter()
                 delay_time = max(0, time_interval-calculation_time)
-                # self.out_sector_data["time2processFrame"] = dt.microseconds/1000
+
+                # размер кадра считаем не каждый кадр, а раз в ~1 секунду
+                self._local_frame += 1
+                if self._local_frame % 30 == 0:
+                    self._frame_size_cache = get_size(global_field_view)
 
                 performance_p1 = {
-                    "predictors_step_time": TrajectoryPredictor_controller().get_predictor_performance_statistics(),
-                    "real_calculation_time": calculation_time,
-                    "free_awaiting_time": time_interval-calculation_time,
-                    "frame_size[bytes]": get_size(self.global_field_view),
+                    "predictors_step_time": trajectory_predictor.get_predictor_performance_statistics(),
+                    "real_calculation_time": round(calculation_time, 4),
+                    "free_awaiting_time": round(time_interval-calculation_time, 4),
+                    "frame_size[bytes]": self._frame_size_cache,
                     "distancePool_time": get_dt_ms(tmp_t0, tmp_t1),
                     "lbodies_time": get_dt_ms(tmp_t1, tmp_t2),
                     "hbodies_time": get_dt_ms(tmp_t2, tmp_t3),
                     "trigger_time": get_dt_ms(tmp_t3, tmp_t4),
                     "cships_time": get_dt_ms(tmp_t4, tmp_t5),
-                    # "admin_view": get_dt_ms(tmp_t6, tmp_t8),
                     "ships_view": get_dt_ms(tmp_t9, tmp_t10),
-
-
-
-
                 }
 
-                performanse_p2 = PerformanceCollector().get()
+                performance_p2 = performance_collector.get()
+                performance = dict(performance_p1, **performance_p2)
+                out_sector_data["performance"] = performance
+                performance_collector.clear()
 
-                performanse = dict(performance_p1, **performanse_p2)
-
-                self.out_sector_data["performance"] = performanse
-
-                PerformanceCollector().clear()
-
-                self.out_sector_data["systems_state"] = {
-                    "map_locked": str(not self.hBodies.realtime_update)
+                out_sector_data["systems_state"] = {
+                    "map_locked": str(not hBodies.realtime_update)
                 }
-                self.out_sector_data["solar_flare"] = self.solarFlareActivator.get_status(
-                )
-                self.out_sector_data["projectile_blueprints"] = ProjectileConstructorController(
-                ).blueprints
+                out_sector_data["solar_flare"] = solar_flare_activator.get_status()
+                out_sector_data["projectile_blueprints"] = projectile_constructor.blueprints
 
                 self.map_border_check_trigger()
-                WorldPhysConstants().next_step()
+                world_constants.next_step()
 
                 await asyncio.sleep(delay_time)
-            except Exception as e:
-                #print(e)
-                pass
-                print(traceback.format_exc())
+            except Exception:
+                traceback.print_exc(file=sys.stdout)
 
     def map_border_check_trigger(self):
         for ship_id in self.cShips.ships:

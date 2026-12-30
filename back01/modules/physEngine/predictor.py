@@ -69,7 +69,6 @@ class TrajectoryPredictor_controller:
 
     def launch_new_predictor(self):
         in_queue = mp.Queue()
-        mp.set_start_method('spawn')
         predictor_process = mp.Process(target=run_predictor_instance, args=(
             in_queue, self.shared_dict, self.hBodies))
         key = len(self.predictors)
@@ -85,11 +84,10 @@ class TrajectoryPredictor_controller:
 
     def stop_predictor(self, key):
         self.control_queues[key].put({"type": "stop"})
-        time.sleep(1)
-        self.predictors[key].join()
-        self.predictors.pop(key)
-        self.control_queues.pop(key)
-        self.task_counter.pop(key)
+        self.predictors[key].join(timeout=2)
+        self.predictors.pop(key, None)
+        self.control_queues.pop(key, None)
+        self.task_counter.pop(key, None)
 
     def proceed_command(self, cmd: Command):
         action = cmd.get_action()

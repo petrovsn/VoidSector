@@ -28,7 +28,7 @@ export class PlayersRadarWidget extends React.Component {
       entities_list: [],
       entity_hovered: "",
 
-      mouse_pos: 0,
+      mouse_pos: [0, 0],
       show_id_labels: true
     }
   }
@@ -52,13 +52,12 @@ export class PlayersRadarWidget extends React.Component {
     let nav_data = get_navdata()
 
     let cap_marks = get_capmarks()
-    this.setState({
-      "data": nav_data,
-      "cap_marks": cap_marks
-    })
-
-
-
+    if (nav_data) {
+      this.setState({
+        "data": nav_data,
+        "cap_marks": cap_marks
+      })
+    }
   }
 
   set_entity_hovered = (s) => {
@@ -70,7 +69,7 @@ export class PlayersRadarWidget extends React.Component {
 
 
   onMouseMove = (mouse) => {
-    if ((this.state.mouse_pos[0] !== mouse.x) && (this.state.mouse_pos[0] !== mouse.y)) {
+    if ((this.state.mouse_pos[0] !== mouse.x) || (this.state.mouse_pos[1] !== mouse.y)) {
       this.setState({ "mouse_pos": [mouse.x, mouse.y] })
 
       if (!this.props.can_aim) return
@@ -115,7 +114,7 @@ export class PlayersRadarWidget extends React.Component {
 
 
 
-    let position = [Math.round(mouse_position_x, 2), Math.round(mouse_position_y, 2)]
+    let position = [Math.round(mouse_position_x), Math.round(mouse_position_y)]
     send_command("ship.cap_marks", this.state.data.mark_id, "make_point", { "position": position })
 
 
@@ -134,7 +133,7 @@ export class PlayersRadarWidget extends React.Component {
 
 
 
-    let position = [Math.round(mouse_position_x, 2), Math.round(mouse_position_y, 2)]
+    let position = [Math.round(mouse_position_x), Math.round(mouse_position_y)]
     return position
   }
 
@@ -207,7 +206,6 @@ export class PlayersRadarWidget extends React.Component {
           {cap_markers}
           {solar_flares}
           {damage_shades}
-          onClick = {this.state.onMouseMove}
         </Canvas>
         <div className='RadarShipInfoLayer'>
           <ShipOvervieweWidget
