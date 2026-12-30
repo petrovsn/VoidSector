@@ -8,7 +8,7 @@ ExecStart=/root/python_envs/venv/bin/python3 main_server.py
 Restart=always
 RestartSec=5
 User=root
-WorkingDirectory=/root/Games/VoidSector/back
+WorkingDirectory=/root/Games/VoidSector/back01
 Environment=KEY=value
 
 [Install]

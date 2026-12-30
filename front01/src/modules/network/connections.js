@@ -1,7 +1,10 @@
 import { ip } from "../configs/configs";
 
-let path2server_ws = "ws://" + ip + ":5000/"
-let path2server_http = "http://" + ip + ":1924/"
+const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+const host = window.location.host;
+
+let path2server_ws = `${protocol}//${host}/VoidSector/ws/`;
+let path2server_http = `${window.location.origin}/VoidSector/api`;
 
 let websocket = null
 let input_message_string = ""
