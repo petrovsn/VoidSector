@@ -123,7 +123,9 @@ class Stockpile:
     def get_str_repr(self):
         result = []
         for item_name in self.storage:
-            result.append(item_name+f" [{self.storage[item_name]}]")
+            # показываем только реально доступные боеприпасы (количество > 0)
+            if self.storage[item_name] > 0:
+                result.append(item_name+f" [{self.storage[item_name]}]")
         return result
 
 
@@ -225,6 +227,8 @@ class ResourcesSystem(BasicShipSystem):
         self.stockpile_items.put_description(descr['stockpile_items'])
         self.projectile_constructor.put_description(
             self.mark_id, descr['projectile_constructor'])
+        # после загрузки корабля из сейва синхронизируем список доступных боеприпасов
+        self.trigger_launcher_update()
 
     @property
     def crew_sm(self):

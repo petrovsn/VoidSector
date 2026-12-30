@@ -29,24 +29,28 @@ export class AlianceManager extends React.Component {
 
   proceed_message = () => {
     let system_state = get_system_state("launcher_sm")
-
-    this.setState({
-      "data": system_state
-    })
+    if (system_state) {
+      this.setState({
+        "data": system_state
+      })
+    }
   }
 
   add_to_allies = (mark_id) =>{
+    if (!this.state.data || !this.state.data.mark_id) return
     send_command("ship.launcher_sm", this.state.data.mark_id, "add_to_aliance", {"mark_id":mark_id})
   }
 
   remove_from_alies = (mark_id) =>{
+    if (!this.state.data || !this.state.data.mark_id) return
     send_command("ship.launcher_sm", this.state.data.mark_id, "remove_from_aliance", {"mark_id":mark_id})
   }
 
   get_aliance_list = () => {
     let result = []
+    if (!this.state.data || !this.state.data.aliance) return <div></div>
     for(let tmp_i in this.state.data.aliance){
-      result.push(<button onClick={(e)=>{this.remove_from_alies(this.state.data.aliance[tmp_i])}}>{this.state.data.aliance[tmp_i]}[x]</button>)
+      result.push(<button key={this.state.data.aliance[tmp_i]} onClick={(e)=>{this.remove_from_alies(this.state.data.aliance[tmp_i])}}>{this.state.data.aliance[tmp_i]}[x]</button>)
     }
     return <div>{result}</div>
   }

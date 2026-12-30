@@ -27,6 +27,7 @@ import './styles/EngineerControllerWidget.css'
 import './styles/ProductionSM.css'
 import './styles/ShipsDisplay.css'
 import './styles/Plague.css'
+import './styles/theme.css'
 
 import { get_http_address } from './modules/network/connections';
 import { timerscounter } from './modules/utils/updatetimers';
@@ -212,6 +213,7 @@ class Navigation extends React.Component {
 
         return (<div
             className="Navigation">
+            <div className="Navigation_logo">VOID<span>SECTOR</span></div>
             <b>Navigation:</b>
 
             {list_nav}

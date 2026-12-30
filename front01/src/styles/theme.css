@@ -1,0 +1,591 @@
+/* ============================================================================
+   VoidSector — Retro Sci-Fi theme
+   CRT / phosphor / neon HUD design system
+   Подключается ПОСЛЕДНИМ, поэтому переопределяет остальные стили.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap');
+
+:root {
+    /* палитра */
+    --bg-0: #030708;          /* глубокий космос */
+    --bg-1: #07120f;          /* панель, тёмная зелень */
+    --bg-2: #0d1e1a;          /* панель светлее */
+    --bg-3: #122820;          /* заголовки/врезки */
+
+    --neon-green: #39ff88;    /* фосфорный зелёный */
+    --neon-green-dim: #1c8a4f;
+    --neon-amber: #ffb000;    /* янтарный */
+    --neon-cyan: #29d6ff;     /* циан */
+    --neon-red: #ff4757;      /* тревога */
+    --neon-purple: #c06bff;
+
+    --text: #b9ffd4;          /* основной текст */
+    --text-dim: #5f8a72;      /* приглушённый */
+    --text-bright: #eafff2;   /* яркий */
+
+    --border: rgba(57, 255, 136, 0.45);
+    --border-soft: rgba(57, 255, 136, 0.18);
+
+    --font-mono: 'Share Tech Mono', 'Consolas', 'Courier New', monospace;
+    --font-display: 'VT323', 'Share Tech Mono', monospace;
+
+    --glow-green: 0 0 6px rgba(57, 255, 136, 0.55), 0 0 16px rgba(57, 255, 136, 0.18);
+    --glow-amber: 0 0 6px rgba(255, 176, 0, 0.55), 0 0 16px rgba(255, 176, 0, 0.18);
+    --glow-red: 0 0 8px rgba(255, 71, 87, 0.6), 0 0 18px rgba(255, 71, 87, 0.22);
+}
+
+/* ----------------------------------------------------------------------------
+   База
+   ------------------------------------------------------------------------- */
+
+html, body {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    background: var(--bg-0);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    letter-spacing: 0.02em;
+}
+
+body {
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(57, 255, 136, 0.06), transparent 60%),
+        linear-gradient(rgba(57, 255, 136, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(57, 255, 136, 0.035) 1px, transparent 1px),
+        var(--bg-0);
+    background-size: 100% 100%, 40px 40px, 40px 40px, 100% 100%;
+    text-shadow: 0 0 3px rgba(57, 255, 136, 0.28);
+}
+
+/* выделение текста */
+::selection {
+    background: var(--neon-green);
+    color: #02140c;
+}
+
+/* скроллбары */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg-1); border: 1px solid var(--border-soft); }
+::-webkit-scrollbar-thumb {
+    background: var(--neon-green-dim);
+    border: 1px solid var(--border);
+    box-shadow: inset 0 0 4px rgba(0,0,0,0.6);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--neon-green); }
+* { scrollbar-color: var(--neon-green-dim) var(--bg-1); }
+
+/* ----------------------------------------------------------------------------
+   Типографика
+   ------------------------------------------------------------------------- */
+
+h1, h2, h3, h4, h5, h6, b, strong {
+    color: var(--text-bright);
+    font-family: var(--font-display);
+    font-weight: normal;
+    letter-spacing: 0.08em;
+    text-shadow: var(--glow-green);
+}
+
+label {
+    color: var(--text);
+}
+
+/* ----------------------------------------------------------------------------
+   Кнопки — тактильные клавиши HUD
+   ------------------------------------------------------------------------- */
+
+button {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 12px;
+    color: var(--neon-green);
+    background: linear-gradient(180deg, #0b1b16, #051009);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 4px 8px;
+    margin: 1px;
+    cursor: pointer;
+    box-shadow: inset 0 0 6px rgba(57, 255, 136, 0.10), 0 0 0 rgba(0,0,0,0);
+    transition: all 0.1s ease;
+}
+
+button:hover {
+    color: #04160c;
+    background: var(--neon-green);
+    box-shadow: var(--glow-green);
+    text-shadow: none;
+}
+
+button:active {
+    transform: translateY(1px);
+    filter: brightness(0.85);
+}
+
+button:disabled {
+    color: var(--text-dim);
+    background: #060c0a;
+    border-color: var(--border-soft);
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* ----------------------------------------------------------------------------
+   Поля ввода
+   ------------------------------------------------------------------------- */
+
+input, select, textarea {
+    font-family: var(--font-mono);
+    color: var(--neon-green);
+    background: #04110c;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 3px 5px;
+    box-shadow: inset 0 0 5px rgba(0,0,0,0.7);
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--neon-green);
+    box-shadow: inset 0 0 5px rgba(0,0,0,0.7), var(--glow-green);
+}
+
+input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    box-shadow: inset 0 0 4px rgba(0,0,0,0.7);
+}
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    background: var(--neon-green);
+    border: 1px solid #04160c;
+    box-shadow: var(--glow-green);
+    cursor: pointer;
+}
+input[type="checkbox"] {
+    accent-color: var(--neon-green);
+}
+
+/* ----------------------------------------------------------------------------
+   Панели — неоновые рамки с внутренним свечением
+   ------------------------------------------------------------------------- */
+
+.panel,
+.Navigation,
+.AccelerationController,
+.labled_progress_bar,
+.labeled_progress_bar,
+.PilotStationControlSection,
+.SystemsLayer,
+.SystemControlWidget,
+.Stockpile,
+.PlayersRadar,
+.Administration,
+.AdminControlPanel,
+.AdminSystemViewer,
+.AdminShipStateWidget,
+.ShipStateViewer,
+.ConfigEditor,
+.configSection,
+.CommandEditorWidget,
+.commandParamsSection,
+.BodiesSelector,
+.BodyEditor,
+.FileLoader,
+.bodySelectorWidget,
+.ProjectileBuilderWidget,
+.DesignSection,
+.ShipsDisplay,
+.ShipCard,
+.EngineerSystemsLayer,
+.RepairTeamWidget img,
+.RadarShipInfoLayer,
+.ShipNavigationInfo,
+.ShipSection,
+.ProductionSM .StockpileRaw,
+.ProductionSM .StockpileItems,
+.ProductionSM .ProductionQueueSection,
+.ProjectileBuilderWidget .components_selector .component_controller {
+    background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
+    border: 1px solid var(--border);
+    box-shadow: inset 0 0 12px rgba(57, 255, 136, 0.06), 0 0 8px rgba(57, 255, 136, 0.10);
+}
+
+/* ----------------------------------------------------------------------------
+   Навигация
+   ------------------------------------------------------------------------- */
+
+.Navigation {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    background: linear-gradient(180deg, #0c1c16, #061009);
+    border: 1px solid var(--neon-green);
+    box-shadow: var(--glow-green);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.Navigation_item {
+    cursor: pointer;
+    margin: 0 12px;
+    padding: 3px 8px;
+    color: var(--text);
+    border: 1px solid transparent;
+    transition: all 0.12s ease;
+}
+
+.Navigation_item:hover {
+    color: var(--neon-green);
+    border-color: var(--border);
+    box-shadow: var(--glow-green);
+    text-shadow: var(--glow-green);
+}
+
+.Navigation_item b {
+    color: var(--neon-amber);
+    text-shadow: var(--glow-amber);
+}
+
+.Navigation_logo {
+    font-family: var(--font-display);
+    font-size: 30px;
+    line-height: 1;
+    letter-spacing: 0.3em;
+    color: var(--neon-green);
+    text-shadow: var(--glow-green), 0 0 30px rgba(57, 255, 136, 0.45);
+    margin-right: 28px;
+    padding: 2px 8px;
+    border-right: 1px solid var(--border-soft);
+    white-space: nowrap;
+    cursor: default;
+    animation: logoBlink 5s infinite;
+}
+
+.Navigation_logo span {
+    color: var(--neon-amber);
+    text-shadow: var(--glow-amber), 0 0 26px rgba(255, 176, 0, 0.4);
+}
+
+@keyframes logoBlink {
+    0%, 100% { opacity: 1; }
+    88% { opacity: 1; }
+    90% { opacity: 0.55; }
+    92% { opacity: 1; }
+}
+
+/* ----------------------------------------------------------------------------
+   Логин
+   ------------------------------------------------------------------------- */
+
+.LoginWindow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    gap: 8px;
+}
+
+.LoginWindow label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: var(--neon-cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.LoginWindow input {
+    min-width: 220px;
+}
+
+.LoginWindow button {
+    margin-top: 12px;
+    min-width: 140px;
+    padding: 8px;
+}
+
+/* ----------------------------------------------------------------------------
+   Таблицы
+   ------------------------------------------------------------------------- */
+
+table {
+    border: 1px solid var(--border);
+    border-collapse: collapse;
+    background: var(--bg-1);
+}
+
+table td, table th {
+    border: 1px solid var(--border-soft);
+    padding: 3px 8px;
+    text-align: center;
+}
+
+table th {
+    color: var(--neon-amber);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: var(--bg-3);
+}
+
+table tr:hover td {
+    background: rgba(57, 255, 136, 0.06);
+}
+
+/* ----------------------------------------------------------------------------
+   Прогресс-бары
+   ------------------------------------------------------------------------- */
+
+progress {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 12px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    background: #04110c;
+    box-shadow: inset 0 0 4px rgba(0,0,0,0.8);
+}
+
+progress::-webkit-progress-bar {
+    background: #04110c;
+    border-radius: 2px;
+}
+
+progress::-webkit-progress-value {
+    background: linear-gradient(90deg, var(--neon-green-dim), var(--neon-green));
+    box-shadow: var(--glow-green);
+}
+
+progress::-moz-progress-bar {
+    background: linear-gradient(90deg, var(--neon-green-dim), var(--neon-green));
+    box-shadow: var(--glow-green);
+}
+
+/* ----------------------------------------------------------------------------
+   Статус-бейджи / подсветка
+   ------------------------------------------------------------------------- */
+
+.sf_low    { background: var(--neon-green) !important; color: #02140c !important; box-shadow: var(--glow-green); }
+.sf_high   { background: var(--neon-amber) !important; color: #1a1200 !important; box-shadow: var(--glow-amber); }
+.sf_active { background: var(--neon-red) !important; color: #1c0508 !important; box-shadow: var(--glow-red); }
+
+.back_green { background: var(--neon-green) !important; color: #02140c !important; box-shadow: var(--glow-green); }
+.back_red   { background: var(--neon-red) !important; color: #1c0508 !important; box-shadow: var(--glow-red); }
+
+/* матрица чумы */
+.plague_matrix_cell {
+    background: #0a1813; color: var(--text);
+    border: 1px solid var(--border-soft);
+}
+.plague_matrix_zero_cell { background: #060c0a; color: #060c0a; border: 1px solid var(--border-soft); }
+.plague_matrix_health {
+    background: var(--neon-amber); color: #1a1200;
+    box-shadow: var(--glow-amber);
+}
+.plague_matrix_mental {
+    background: var(--neon-cyan); color: #00161d;
+    box-shadow: 0 0 6px rgba(41, 214, 255, 0.5);
+}
+.plague_matrix_cell_marked { border: 2px solid var(--neon-red); box-shadow: var(--glow-red); }
+.plague_matrix_cell_marked_green { border: 2px solid var(--neon-green); box-shadow: var(--glow-green); }
+
+/* ----------------------------------------------------------------------------
+   Радар
+   ------------------------------------------------------------------------- */
+
+.PlayersRadar {
+    border: 1px solid var(--neon-green);
+    box-shadow: var(--glow-green);
+}
+
+.PlayersRadar > .radarSection {
+    background: #010a06;
+}
+
+.PlayerRadarCanvas {
+    border: 1px solid var(--neon-green) !important;
+    box-shadow: inset 0 0 24px rgba(57, 255, 136, 0.12);
+}
+
+.RadarShipInfoLayer {
+    background: #020c08 !important;
+    border: 1px solid var(--border);
+}
+
+.ShipNavigationInfo {
+    color: var(--text) !important;
+    border: 1px solid var(--neon-green) !important;
+    box-shadow: var(--glow-green);
+    text-transform: uppercase;
+}
+
+.ShipNavigationInfo label {
+    color: var(--text);
+}
+
+.ShipSection {
+    border: 1px solid var(--neon-green);
+    box-shadow: var(--glow-green);
+}
+
+/* ----------------------------------------------------------------------------
+   Модальные окна
+   ------------------------------------------------------------------------- */
+
+.modal_page {
+    background: rgba(2, 10, 7, 0.82);
+    backdrop-filter: blur(2px);
+}
+
+.modalcontent {
+    background: var(--bg-1) !important;
+    border: 1px solid var(--neon-amber) !important;
+    box-shadow: var(--glow-amber), 0 0 40px rgba(0,0,0,0.6);
+    color: var(--text);
+}
+
+/* ----------------------------------------------------------------------------
+   Состояния урона/усталости
+   ------------------------------------------------------------------------- */
+
+.is_taking_damage_class {
+    border: 2px solid var(--neon-red);
+    box-shadow: var(--glow-red);
+    animation: damagePulse 0.6s ease-in-out infinite;
+}
+
+@keyframes damagePulse {
+    0%, 100% { box-shadow: var(--glow-red); }
+    50% { box-shadow: 0 0 26px rgba(255, 71, 87, 0.9); }
+}
+
+.PilotStation_light_HP { border: 3px solid var(--neon-amber); box-shadow: var(--glow-amber); }
+.PilotStation_hard_HP  { border: 3px solid var(--neon-red); box-shadow: var(--glow-red); }
+.PilotStation_crit_HP  { border: 3px dashed var(--neon-red); animation: damagePulse 0.4s ease-in-out infinite; }
+
+.PilotStation_light_MP_fatigue * { opacity: 0.92; }
+.PilotStation_hard_MP_fatigue  * { opacity: 0.82; }
+.PilotStation_crit_MP_fatigue  * { opacity: 0.7; }
+
+/* ----------------------------------------------------------------------------
+   Индикатор перегрева двигателя
+   ------------------------------------------------------------------------- */
+
+.AccelerationHeatbar progress::-webkit-progress-value {
+    background: linear-gradient(90deg, var(--neon-amber), var(--neon-red));
+    box-shadow: 0 0 8px rgba(255, 71, 87, 0.6);
+}
+
+/* ----------------------------------------------------------------------------
+   Баннер статуса соединения
+   ------------------------------------------------------------------------- */
+
+.ConnectionStatusWidget {
+    font-family: var(--font-display);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 0 12px rgba(0,0,0,0.7);
+}
+
+/* ----------------------------------------------------------------------------
+   CRT-оверлей: скан-линии + виньетка
+   ------------------------------------------------------------------------- */
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    pointer-events: none;
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(0, 0, 0, 0.22) 0px,
+            rgba(0, 0, 0, 0.22) 1px,
+            transparent 1px,
+            transparent 3px
+        ),
+        radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+    mix-blend-mode: multiply;
+}
+
+/* лёгкое мерцание экрана */
+@keyframes crtFlicker {
+    0%, 100% { opacity: 0.98; }
+    92% { opacity: 0.98; }
+    93% { opacity: 0.9; }
+    94% { opacity: 0.98; }
+    97% { opacity: 0.94; }
+    98% { opacity: 0.98; }
+}
+
+.App {
+    animation: crtFlicker 6s infinite;
+}
+
+/* ----------------------------------------------------------------------------
+   Мелкие правки раскладки
+   ------------------------------------------------------------------------- */
+
+.App {
+    padding: 8px;
+    gap: 8px;
+}
+
+.AdminControlPanel {
+    background: var(--bg-1);
+}
+
+.map_selector label:hover,
+.PlayersRadar > .detectedShips label:hover {
+    color: var(--neon-amber) !important;
+    text-shadow: var(--glow-amber);
+}
+
+/* ----------------------------------------------------------------------------
+   Угловые скобки (corner brackets) на ключевых панелях
+   ------------------------------------------------------------------------- */
+
+:is(.Navigation, .PlayersRadar, .PilotStationControlSection,
+    .Administration, .LauncherController, .ShipNavigationInfo, .modalcontent) {
+    position: relative;
+}
+
+:is(.Navigation, .PlayersRadar, .PilotStationControlSection,
+    .Administration, .LauncherController, .ShipNavigationInfo, .modalcontent)::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    pointer-events: none;
+    z-index: 3;
+    --cs: 16px;
+    --ct: 2px;
+    --cc: var(--neon-green);
+    background:
+        linear-gradient(var(--cc), var(--cc)) top left     / var(--cs) var(--ct),
+        linear-gradient(var(--cc), var(--cc)) top left     / var(--ct) var(--cs),
+        linear-gradient(var(--cc), var(--cc)) top right    / var(--cs) var(--ct),
+        linear-gradient(var(--cc), var(--cc)) top right    / var(--ct) var(--cs),
+        linear-gradient(var(--cc), var(--cc)) bottom left  / var(--cs) var(--ct),
+        linear-gradient(var(--cc), var(--cc)) bottom left  / var(--ct) var(--cs),
+        linear-gradient(var(--cc), var(--cc)) bottom right / var(--cs) var(--ct),
+        linear-gradient(var(--cc), var(--cc)) bottom right / var(--ct) var(--cs);
+    background-repeat: no-repeat;
+    filter: drop-shadow(0 0 4px rgba(57, 255, 136, 0.6));
+}
+
+:is(.ShipNavigationInfo, .modalcontent)::before {
+    --cc: var(--neon-amber);
+    filter: drop-shadow(0 0 4px rgba(255, 176, 0, 0.6));
+}

@@ -33,11 +33,11 @@ export class CrewControlWidget extends React.Component {
     proceed_data_message = () => {
         let crew_data = get_system_state("crew_sm")
         let med_data = get_system_state("med_sm")
-        if (med_data) {
+        if (crew_data && med_data) {
             crew_data["wounded"] = med_data["hospital"]["units"]
             crew_data["hospitale_cap"] = med_data["hospital"]["capacity"]
         }
-        this.setState({ "data": crew_data })
+        if (crew_data) this.setState({ "data": crew_data })
     }
 
     get_teams_list = () => {

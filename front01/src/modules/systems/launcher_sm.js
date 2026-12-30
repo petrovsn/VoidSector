@@ -82,17 +82,23 @@ export class ShaftsControlWidget extends React.Component {
     }
     return (
       <div className='LauncherController'>
-
-        <label><b>{get_locales("ProjectileLauncher Control")}</b> {get_locales("auto_toggle")}:
-          <input type="checkbox" checked={auto_toogle} onChange={(e) => {
-            send_command("ship.launcher_sm", this.state.data.mark_id, "auto_toggle", { "active": e.target.checked })
-          }}></input>
-
-          {get_locales("auto_reload")}:
-          <input type="checkbox" checked={auto_reload} onChange={(e) => {
-            send_command("ship.launcher_sm", this.state.data.mark_id, "auto_reload", { "active": e.target.checked })
-          }}></input>
-        </label>
+        <div className='launcher_header'>
+          <b className='launcher_title'>{get_locales("ProjectileLauncher Control")}</b>
+          <div className='launcher_toggles'>
+            <label className='launcher_toggle'>
+              <span>{get_locales("auto_toggle")}</span>
+              <input type="checkbox" checked={auto_toogle} onChange={(e) => {
+                send_command("ship.launcher_sm", this.state.data.mark_id, "auto_toggle", { "active": e.target.checked })
+              }}></input>
+            </label>
+            <label className='launcher_toggle'>
+              <span>{get_locales("auto_reload")}</span>
+              <input type="checkbox" checked={auto_reload} onChange={(e) => {
+                send_command("ship.launcher_sm", this.state.data.mark_id, "auto_reload", { "active": e.target.checked })
+              }}></input>
+            </label>
+          </div>
+        </div>
 
         {shafts_controllers}
       </div>)
@@ -135,9 +141,8 @@ export class LauncherShaftController extends React.Component {
     }
 
     return <span className='projectile_param_widget'>
-      {key}
+      <span className='param_label'>{get_locales(key)}</span>
       <input
-
         type="range"
         min={min_value}
         max={max_value}
@@ -147,9 +152,8 @@ export class LauncherShaftController extends React.Component {
           this.set_launch_params(key, e.target.value)
         }}
         value={this.state.launch_params[key]}
-
       />
-      <output>{this.state.launch_params[key]}</output>
+      <output className='param_value'>{this.state.launch_params[key]}</output>
     </span>
   }
 
@@ -202,21 +206,31 @@ export class LauncherShaftController extends React.Component {
     let additional_ClassName = this.props.shaft_state["selected"] ? "LauncherShaftController_selected" : ""
     // <label>type: {this.props.shaft_state["loaded_type"]}</label>
     return (<div className={'LauncherShaftController ' + additional_ClassName}>
-      <button onClick={() => { this.select_shaft() }}><b>{get_locales("SHAFT")}# {this.props.shaft_id} </b></button>
-
-      <div className={"LauncherShaftController_shaft_progress " + shaftprogress_classname}>
-        <progress value={this.props.shaft_state["progress"]} max="100"></progress>
+      <div className="shaft_header">
+        <button className="shaft_select_btn" onClick={() => { this.select_shaft() }}><b>{get_locales("SHAFT")} #{this.props.shaft_id}</b></button>
+        <div className={"shaft_progress " + shaftprogress_classname}>
+          <progress value={this.props.shaft_state["progress"]} max="100"></progress>
+        </div>
       </div>
-      <select
-        onChange={(e) => { this.setState({ projectile_type: e.target.value }) }}
-      >
-        <option default value={null}> {null}</option>
-        {this.get_available_projectiles_options()}
-      </select>
 
-      {this.get_params_widgets()}
-      <button onClick={() => { this.load_projectile() }}> {get_locales("load")}</button>
-      <button onClick={() => { this.unload_projectile() }}> {get_locales("unload")}</button>
+      <label className="shaft_ammo">
+        <span>{get_locales("ammo")}</span>
+        <select
+          onChange={(e) => { this.setState({ projectile_type: e.target.value }) }}
+        >
+          <option default value={null}>—</option>
+          {this.get_available_projectiles_options()}
+        </select>
+      </label>
+
+      <div className="shaft_params">
+        {this.get_params_widgets()}
+      </div>
+
+      <div className="shaft_actions">
+        <button className="shaft_btn_load" onClick={() => { this.load_projectile() }}>{get_locales("load")}</button>
+        <button className="shaft_btn_unload" onClick={() => { this.unload_projectile() }}>{get_locales("unload")}</button>
+      </div>
 
     </div>)
   }

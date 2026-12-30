@@ -54,6 +54,7 @@ function open_websocket() {
     ws.addEventListener("open", () => {
         set_status("connected")
         reconnect_attempts = 0
+        flush_pending_control()
     })
     ws.addEventListener("close", () => {
         set_status("disconnected")
@@ -74,6 +75,7 @@ function check_connection_and_update() {
     const stale = (last !== 0) && (now - last > STALE_TIMEOUT_MS)
 
     if (websocket && websocket.readyState === 1 && !stale) {
+        flush_pending_control()
         send_command("connection", "admin", "ping", {})
         return
     }
@@ -97,11 +99,33 @@ export function get_http_address() {
 }
 
 export let current_mark_id = null
+let pending_control_key = null
+let has_pending_control = false
+
+// актуальный id контролируемой сущности: локальный current_mark_id
+// (ставится командой take_control) с фолбэком на серверный observer_id
+export function get_current_mark_id() {
+    return current_mark_id || get_observer_id()
+}
+
+// отправляет отложенную команду take_control (включая "выпуск" c null), если сокет готов
+function flush_pending_control() {
+    if (!has_pending_control) return
+    if (!websocket || websocket.readyState !== 1) return
+    websocket.send(JSON.stringify({
+        "level": "connection",
+        "target_id": pending_control_key,
+        "action": "take_control_on_entity",
+        "params": { "target_id": pending_control_key }
+    }))
+}
 
 export function send_command(level, target_id, command, params, null_confirmed = false) {
+    // запоминаем контролируемую сущность ДО проверки готовности сокета,
+    // чтобы текущий mark_id был доступен даже при ещё не открытом WebSocket
+    if (command === "take_control_on_entity") current_mark_id = target_id
     if (!websocket || websocket.readyState !== 1) return
     if (!null_confirmed) if (!target_id) if (command !== "take_control_on_entity") return
-    if (command === "take_control_on_entity") current_mark_id = target_id
 
     let res = {
         "level": level,
@@ -189,11 +213,18 @@ export function get_medicine_state(username) {
     let message_data_json = get_system_state("med_sm")
     if (!message_data_json) return true
     if (!("roles" in message_data_json)) return true
-    return !message_data_json["roles"][username]["disabled"]
+    let role = message_data_json["roles"][username]
+    if (!role) return true
+    return !role["disabled"]
 }
 
 export function take_control(key) {
-    send_command("connection", key, "take_control_on_entity", { 'target_id': key })
+    // выставляем mark_id синхронно и запоминаем отложенную команду,
+    // чтобы она ушла, как только WebSocket станет готов
+    current_mark_id = key
+    pending_control_key = key
+    has_pending_control = true
+    flush_pending_control()
 }
 
 export function is_taking_damage() {

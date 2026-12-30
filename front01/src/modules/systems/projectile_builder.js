@@ -1,6 +1,6 @@
 
 import React from 'react'
-import { send_command, get_http_address, current_mark_id } from '../network/connections';
+import { send_command, get_http_address, get_current_mark_id } from '../network/connections';
 import { get_locales } from '../locales/locales';
 import { timerscounter } from '../utils/updatetimers';
 
@@ -45,6 +45,9 @@ export class ProjectileBuilderWidget extends React.Component {
 
 
     update_blueprints = () =>{
+        let mark_id = get_current_mark_id()
+        if (!mark_id) return
+
         var myInit = {
             method: "GET",
             headers: {
@@ -53,7 +56,7 @@ export class ProjectileBuilderWidget extends React.Component {
         }
 
 
-        return fetch(get_http_address() + "projectile_constructor/" + current_mark_id + "/blueprints", myInit)
+        return fetch(get_http_address() + "projectile_constructor/" + mark_id + "/blueprints", myInit)
             .then(response => {
                 let code = response.status;
 
@@ -168,7 +171,9 @@ export class ProjectileBuilderWidget extends React.Component {
     }
 
     onSaveCurrent = () => {
-        send_command("ship.resources_sm", current_mark_id, "save_projectile_blueprint", {
+        let mark_id = get_current_mark_id()
+        if (!mark_id) return
+        send_command("ship.resources_sm", mark_id, "save_projectile_blueprint", {
             "bp_name": this.state.selected,
             "bp_content": this.state.edited_blueprint
         })
@@ -178,7 +183,9 @@ export class ProjectileBuilderWidget extends React.Component {
     }
 
     onDeleteCurrent = () => {
-        send_command("ship.resources_sm", current_mark_id, "delete_projectile_blueprint", {
+        let mark_id = get_current_mark_id()
+        if (!mark_id) return
+        send_command("ship.resources_sm", mark_id, "delete_projectile_blueprint", {
             "bp_name": this.state.selected,
         })
         let tmp_bps = this.state.blueprints

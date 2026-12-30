@@ -59,7 +59,7 @@ export class QuestPointsController extends React.Component {
  }
 
  toogle_qp_state = (qp_name) =>{
-  send_command("qp_controller", get_observer_id, "toogle_qp_state", {"qp_name":qp_name})
+  send_command("qp_controller", get_observer_id(), "toogle_qp_state", {"qp_name":qp_name})
  }
 
  get_quest_point_list = () =>{

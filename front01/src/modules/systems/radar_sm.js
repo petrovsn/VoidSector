@@ -77,10 +77,10 @@ export class RadarStatsWidget extends React.Component {
     render() {
         return (
             <div className='RadarStatsWidget'>
-                <label>{get_locales("close_range")}: {this.state.data.close_range}</label>
-                <label>{get_locales("distant_range")}: {this.state.data.distant_range}</label>
-                <label>{get_locales("distant_dir")}: {this.state.data.distant_dir}</label>
-                <label>{get_locales("distant_arc")}: {this.state.data.distant_arc}</label>
+                <label>{get_locales("close_range")}: {this.state.data.close_range ?? "—"}</label>
+                <label>{get_locales("distant_range")}: {this.state.data.distant_range ?? "—"}</label>
+                <label>{get_locales("distant_dir")}: {this.state.data.distant_dir ?? "—"}</label>
+                <label>{get_locales("distant_arc")}: {this.state.data.distant_arc ?? "—"}</label>
             </div>)
     }
 }

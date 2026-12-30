@@ -53,7 +53,7 @@ export class HospitalCrewWidget extends React.Component {
   
  render() {
   let data = <span></span>
-  if (this.state.data){
+  if (this.state.data && this.state.data.units !== undefined){
   data = <label>{this.state.data.units}/{this.state.data.capacity}</label>
   }
   return (

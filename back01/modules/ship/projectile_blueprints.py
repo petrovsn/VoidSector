@@ -16,52 +16,76 @@ class ProjectileConstructorController:
 
     def get_basic_blueprints(self):
         return {
-            "protect": {
+            "basic": {
                 "thruster": 0,
-                "timer": 0,
-                "inhibitor": 3,
-                "explosive": 2,
-                "emp": 7,
-                "entities_detection": 3,
-                "projectiles_detection": 3,
-                "buster": 1,
-                "detonator": 1,
-                "decoy": 1
-            },
-            "boom": {
-                "thruster": 1,
-                "timer": 0,
-                "inhibitor": 2,
-                "explosive": 4,
+                "timer": 1,
+                "inhibitor": 1,
+                "explosive": 1,
                 "emp": 0,
-                "entities_detection": 2,
+                "entities_detection": 0,
                 "projectiles_detection": 0,
-                "buster": 1,
-                "detonator": 1,
+                "buster": 0,
+                "detonator": 0,
                 "decoy": 0
             },
-            "t-1000": {
-                "thruster": 0,
+            "torpedo": {
+                "thruster": 2,
                 "timer": 0,
-                "inhibitor": 4,
-                "explosive": 4,
-                "emp": 5,
-                "entities_detection": 5,
-                "projectiles_detection": 5,
-                "buster": 1,
-                "detonator": 1,
-                "decoy": 1
+                "inhibitor": 1,
+                "explosive": 3,
+                "emp": 0,
+                "entities_detection": 0,
+                "projectiles_detection": 0,
+                "buster": 0,
+                "detonator": 0,
+                "decoy": 0
             },
-            "piu-piu": {
+            "interceptor": {
                 "thruster": 1,
                 "timer": 0,
-                "inhibitor": 2,
-                "explosive": 2,
+                "inhibitor": 1,
+                "explosive": 0,
                 "emp": 2,
-                "entities_detection": 2,
-                "projectiles_detection": 0,
+                "entities_detection": 0,
+                "projectiles_detection": 5,
                 "buster": 1,
-                "detonator": 1,
+                "detonator": 2,
+                "decoy": 0
+            },
+            "interceptor_back": {
+                "thruster": 0,
+                "timer": 0,
+                "inhibitor": 1,
+                "explosive": 0,
+                "emp": 2,
+                "entities_detection": 0,
+                "projectiles_detection": 5,
+                "buster": 1,
+                "detonator": 2,
+                "decoy": 0
+            },
+            "torpeda_mk2": {
+                "thruster": 2,
+                "timer": 3,
+                "inhibitor": 0,
+                "explosive": 3,
+                "emp": 0,
+                "entities_detection": 0,
+                "projectiles_detection": 0,
+                "buster": 0,
+                "detonator": 0,
+                "decoy": 0
+            },
+            "basic_mk2": {
+                "thruster": 1,
+                "timer": 2,
+                "inhibitor": 0,
+                "explosive": 2,
+                "emp": 0,
+                "entities_detection": 0,
+                "projectiles_detection": 0,
+                "buster": 0,
+                "detonator": 0,
                 "decoy": 0
             },
         }

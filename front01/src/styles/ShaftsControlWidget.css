@@ -1,76 +1,205 @@
 
-.LauncherController{
- display: flex;
- flex-direction: column;
- border: solid 1px;
- width: 100%;
- padding-left: 20px;
- padding-right: 20px;
- padding-bottom: 10px;
- height: 360px;
- }
+/* ============================================================================
+   Пусковая установка (Launcher) — карточки шахт
+   ========================================================================== */
 
- .LauncherShaftController{
- padding: 5px;
- display: flex;
- flex-direction: column;
- border: solid 1px;
- width: 100%;
- height: 165px;
- align-items: flex-start;
- }
+.LauncherController {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    height: auto;
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
+    box-shadow: inset 0 0 12px rgba(57, 255, 136, 0.06), 0 0 8px rgba(57, 255, 136, 0.10);
+}
 
- .LauncherShaftController>button{
- width: 100%;
- height: 30px;
- }
+/* заголовок: название + переключатели */
+.launcher_header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
 
- .shaftsSection{
- display: grid;
- grid-template-columns: 33% 33% 34%;
- width: 100%;
+.launcher_title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--neon-green);
+    text-shadow: var(--glow-green);
+}
 
+.launcher_toggles {
+    display: flex;
+    flex-direction: row;
+    gap: 16px;
+    flex-wrap: wrap;
+}
 
+.launcher_toggle {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-dim);
+}
 
-  
- }
+/* сетка шахт */
+.shaftsSection {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+    width: 100%;
+}
 
- .LauncherShaftController_selected{
- outline: 4px solid red;
- }
+/* карточка шахты */
+.LauncherShaftController {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    width: 100%;
+    height: auto;
+    align-items: stretch;
+    border: 1px solid var(--border-soft);
+    border-radius: 4px;
+    background: var(--bg-1);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
 
- .projectile_param_widget{
- width: 150px;
- }
+.LauncherShaftController_selected {
+    border-color: var(--neon-amber);
+    background: linear-gradient(180deg, rgba(255, 176, 0, 0.12), rgba(255, 176, 0, 0.02));
+    box-shadow: var(--glow-amber), inset 0 0 16px rgba(255, 176, 0, 0.08);
+}
 
- .LauncherShaftController select{
- width: 100%;
- }
+/* шапка: кнопка выбора шахты + прогресс загрузки */
+.shaft_header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
 
- .LauncherShaftController_shaft_progress{
- display: flex;
- flex-direction: row;
- height: fit-content;
- margin-top: 5px;
- margin-bottom: 5px;
- padding-top: 2px;
- padding-bottom: 2px;
- }
+.shaft_select_btn {
+    flex: 0 0 auto;
+    min-width: 92px;
+    height: 30px;
+    padding: 0 10px;
+}
 
+.LauncherShaftController_selected .shaft_select_btn {
+    color: #1a1200;
+    background: var(--neon-amber);
+    box-shadow: var(--glow-amber);
+}
 
- .LauncherShaftController_shaft_progress {
- width: 100%;
- }
+.shaft_progress {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
 
- .LauncherShaftController_shaft_progress progress{
- width: 100%;
- }
+.shaft_progress progress {
+    width: 100%;
+    height: 10px;
+    margin: 0;
+}
 
- .LauncherShaftController_shaft_progress_ready{
- background-color: green;
- }
+/* селектор боеприпаса */
+.shaft_ammo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-dim);
+}
 
- .LauncherShaftController_shaft_progress_in_progres{
- background-color: orange;
+.shaft_ammo select {
+    width: 100%;
+    height: 30px;
+}
 
- }
+/* параметры запуска (слайдеры) */
+.shaft_params {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.projectile_param_widget {
+    display: grid;
+    grid-template-columns: 58px 1fr 42px;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.param_label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-dim);
+    white-space: nowrap;
+}
+
+.param_value {
+    font-family: var(--font-display);
+    font-size: 15px;
+    color: var(--neon-cyan);
+    text-align: right;
+}
+
+/* кнопки действий */
+.shaft_actions {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.shaft_actions button {
+    flex: 1 1 0;
+    height: 30px;
+}
+
+.shaft_btn_load {
+    color: #04160c;
+    background: var(--neon-green);
+    border-color: var(--neon-green);
+    box-shadow: var(--glow-green);
+    text-shadow: none;
+}
+
+.shaft_btn_load:hover {
+    filter: brightness(1.08);
+}
+
+/* состояние прогресса загрузки */
+.LauncherShaftController_shaft_progress_ready progress::-webkit-progress-value {
+    background: var(--neon-green);
+    box-shadow: var(--glow-green);
+}
+.LauncherShaftController_shaft_progress_ready progress::-moz-progress-bar {
+    background: var(--neon-green);
+    box-shadow: var(--glow-green);
+}
+
+.LauncherShaftController_shaft_progress_in_progres progress::-webkit-progress-value {
+    background: linear-gradient(90deg, var(--neon-amber), var(--neon-cyan));
+    box-shadow: var(--glow-amber);
+}
+.LauncherShaftController_shaft_progress_in_progres progress::-moz-progress-bar {
+    background: linear-gradient(90deg, var(--neon-amber), var(--neon-cyan));
+    box-shadow: var(--glow-amber);
+}

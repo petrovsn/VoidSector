@@ -31,7 +31,8 @@ export class PilotStation extends React.Component {
         this.state = {
             selected: null,
             is_taking_damage: false,
-            mental_stamina_level: 8
+            mental_stamina_level: 8,
+            hp_level: 8
         }
     }
 
@@ -66,9 +67,10 @@ export class PilotStation extends React.Component {
     }
 
     get_HP_visual_effects_class = () => {
-        if (this.state.hp_level >= 8) return ""
-        if (this.state.hp_level > 4) return "PilotStation_light_HP"
-        if (this.state.hp_level > 1) return "PilotStation_hard_HP"
+        const hp = this.state.hp_level
+        if (hp === undefined || hp === null || hp >= 8) return ""
+        if (hp > 4) return "PilotStation_light_HP"
+        if (hp > 1) return "PilotStation_hard_HP"
         return "PilotStation_crit_HP"
     }
 
@@ -253,7 +255,7 @@ class MedicineStateWidget extends React.Component {
             let med_state = get_system_state("med_sm")
             let user_stats_MP = 8
             let user_stats_HP = 8
-            if (med_state) {
+            if (med_state && med_state["roles"] && med_state["roles"][this.props.username]) {
                 user_stats_MP = med_state["roles"][this.props.username]["MP"]
                 user_stats_HP = med_state["roles"][this.props.username]["HP"]
             }

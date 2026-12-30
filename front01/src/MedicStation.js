@@ -62,8 +62,9 @@ export class MedicStation extends React.Component {
           return response.json()
         }
       }).then(data => {
-        console.log("update_plague_matrix", data)
-        this.setState({ "plague_matrix": data["plague_matrix"] })
+        if (data && data["plague_matrix"]) {
+          this.setState({ "plague_matrix": data["plague_matrix"] })
+        }
       }).catch(data => {
         //console.log(data)
       })
@@ -78,6 +79,7 @@ export class MedicStation extends React.Component {
 
   get_playerole_cards = () => {
     let result = [<b>{get_locales("Hospital Crew Control")}</b>]
+    if (!this.state.data || !this.state.data.roles) return result
     for (let rolename in this.state.data.roles) {
       result.push(<PlayerRoleHealthCard
         username={this.props.username}
@@ -309,17 +311,11 @@ class PlagueMatrixSection extends React.Component {
 
 
   componentDidMount() {
-    let timer_id = timerscounter.get(this.constructor.name)
-    if (!timer_id) {
-      clearInterval(timer_id)
-    }
-    timer_id = setInterval(this.update_plague_matrix, 1000)
-    timerscounter.add(this.constructor.name, timer_id)
-
+    // plague_matrix приходит как prop из MedicStation (который сам опрашивает эндпоинт),
+    // поэтому отдельный таймер здесь не нужен
     if (!get_observer_id()) {
       take_control("Sirocco")
     }
-
   }
 
   is_any_infected = () => {

@@ -33,7 +33,7 @@ export class ResourcesControlWidget extends React.Component {
 
  proceed_data_message = () => {
  let perf_data = get_system_state("resources_sm")
- this.setState({ "data": perf_data })
+ if (perf_data) this.setState({ "data": perf_data })
  }
 
  cancel_item = (e) => {

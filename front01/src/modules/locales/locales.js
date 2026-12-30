@@ -8,6 +8,9 @@ const locales = {
     "SHAFT": "ПУСКОВАЯ",
     "auto_toggle": "авто-переключение",
     "auto_reload": "авто-перезарядка",
+    "ammo": "Боеприпас",
+    "vel_angle": "Угол",
+    "vel_scalar": "Скорость",
 
 
     //Projectile constructor
