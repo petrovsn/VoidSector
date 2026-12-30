@@ -2,6 +2,7 @@
   "name": "vs_front",
   "version": "0.1.0",
   "private": true,
+  "homepage": "/VoidSector",
   "dependencies": {
     "@react-three/fiber": "^8.15.12",
     "@testing-library/jest-dom": "^5.17.0",

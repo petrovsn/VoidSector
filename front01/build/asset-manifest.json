@@ -1,10 +1,10 @@
 {
   "files": {
-    "main.css": "/static/css/main.9f522ed8.css",
-    "main.js": "/static/js/main.ce2d5a97.js",
-    "index.html": "/index.html",
-    "main.9f522ed8.css.map": "/static/css/main.9f522ed8.css.map",
-    "main.ce2d5a97.js.map": "/static/js/main.ce2d5a97.js.map"
+    "main.css": "/VoidSector/static/css/main.9f522ed8.css",
+    "main.js": "/VoidSector/static/js/main.ce2d5a97.js",
+    "index.html": "/VoidSector/index.html",
+    "main.9f522ed8.css.map": "/VoidSector/static/css/main.9f522ed8.css.map",
+    "main.ce2d5a97.js.map": "/VoidSector/static/js/main.ce2d5a97.js.map"
   },
   "entrypoints": [
     "static/css/main.9f522ed8.css",
